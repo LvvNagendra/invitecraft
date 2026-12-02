@@ -217,7 +217,7 @@ function QrModal({ open, onClose, link, trimmed, name }: { open: boolean; onClos
     if (!open) return;
     QRCode.toDataURL(link, { width: 900, margin: 2, errorCorrectionLevel: 'L', color: { dark: '#3b0a14', light: '#ffffff' } })
       .then((s) => { setSrc(s); setErr(''); })
-      .catch(() => setErr('This link is too long for a QR code. Remove photos from the link (Edit → Experience) and try again.'));
+      .catch(() => setErr('This link is too long for a QR code. Remove photos from the link (Edit → Music & Effects) and try again.'));
   }, [open, link]);
   return (
     <Modal open={open} onClose={onClose} title="QR Code">
@@ -339,11 +339,11 @@ function PhotoCheck({ inv, pub, hosting, busy, onHost, onShrink }: { inv: Invita
         <ImageIcon className="mt-0.5 h-5 w-5 shrink-0" />
         <div className="flex-1">
           {none ? (
-            <p><b>No photos in this invitation.</b> Guests will see initials. Add portraits in Edit → People and a gallery in Edit → Experience.</p>
+            <p><b>No photos in this invitation.</b> Guests will see initials. Add portraits in Edit → People and a gallery in Edit → Music & Effects.</p>
           ) : (
             <>
               <p><b>Photos guests will see:</b> {portraitsIn}/{portraits} portrait{portraits === 1 ? '' : 's'} · {galleryIn}/{gallery} gallery {missing ? '' : '✓'}</p>
-              {missing && switchedOff && <p className="mt-1">Some photos are switched off. Edit → Experience → Photos in the share link → <b>All photos</b>.</p>}
+              {missing && switchedOff && <p className="mt-1">Some photos are switched off. Edit → Music & Effects → Photos in the share link → <b>All photos</b>.</p>}
               {missing && !switchedOff && !hosting && (
                 <p className="mt-1">
                   {portraitsIn < portraits ? <>Your portraits are too large for a WhatsApp-safe link — tap <b>Make photos fit</b>. </> : null}

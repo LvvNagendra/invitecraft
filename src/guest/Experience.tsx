@@ -39,6 +39,10 @@ export function Experience({ data, guest, embedded, link, startAt, backdrop = !e
 
   useEffect(() => () => player.dispose(), [player]);
   useEffect(() => {
+    // full-page invitations (and demos) name the browser tab after the couple / host
+    if (!embedded || backdrop) document.title = `💌 ${displayNames(data)} — ${ev.title.en}`;
+  }, [data, embedded, backdrop]);
+  useEffect(() => {
     if (embedded) return;
     // full-screen invitation: the page itself must never scroll (only the invitation inside it)
     const html = document.documentElement;

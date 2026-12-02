@@ -11,8 +11,9 @@ import { hostingReady, uploadPhoto } from '../lib/hosting';
 import type { Settings } from '../types';
 import { Experience } from '../guest/Experience';
 import { Btn, Card, cx, Field, PageHeader, PhoneFrame, toast, Toggle } from './ui';
+import { MusicPicker } from './MusicPicker';
 
-const TABS = ['Occasion', 'People', 'Date & Venue', 'Message', 'Story & Family', 'Experience', 'Client'] as const;
+const TABS = ['Occasion', 'People', 'Date & Venue', 'Message', 'Story & Family', 'Music & Effects', 'Client'] as const;
 type Tab = (typeof TABS)[number];
 
 export function Editor({ id, newType }: { id?: string; newType?: EventType }) {
@@ -249,7 +250,7 @@ export function Editor({ id, newType }: { id?: string; newType?: EventType }) {
               </div>
             )}
 
-            {tab === 'Experience' && (
+            {tab === 'Music & Effects' && (
               <div className="space-y-5">
                 <Field label="Envelope headline" hint="Shown before the guest taps to open.">
                   <input className="input" value={inv.envelopeText || ''} onChange={(e) => up({ envelopeText: e.target.value })} placeholder="A Special Invitation Awaits You" />
@@ -265,12 +266,7 @@ export function Editor({ id, newType }: { id?: string; newType?: EventType }) {
                   {inv.rsvpEnabled && <Field label="RSVP by (optional)"><input type="date" className="input" value={inv.rsvpBy || ''} onChange={(e) => up({ rsvpBy: e.target.value })} /></Field>}
                 </div>
                 <Field label="Background music">
-                  <div className="flex flex-wrap gap-2">
-                    {([['melody', '🎵 Soft veena melody'], ['love', '💞 Love theme (flute)'], ['custom', '🔗 My music link'], ['none', '🔇 No music']] as const).map(([m, l]) => (
-                      <button key={m} type="button" onClick={() => up({ music: m })} className={cx('rounded-xl border px-4 py-2 text-sm', inv.music === m ? 'border-brand-500 bg-brand-50 font-semibold' : 'border-stone-200')}>{l}</button>
-                    ))}
-                  </div>
-                  {inv.music === 'custom' && <input className="input mt-2" value={inv.musicUrl || ''} onChange={(e) => up({ musicUrl: e.target.value })} placeholder="https://…/song.mp3 (direct MP3 link you have rights to)" />}
+                  <MusicPicker inv={inv} up={up} settings={settings} />
                 </Field>
                 <Field label="Couple / host photos inside the share link" hint={hostingReady(settings) ? 'Photo hosting is ON — photos are uploaded and the link stays short.' : 'Without photo hosting, photos travel inside the link and only the 2 portraits fit in a WhatsApp-safe link — gallery photos need free photo hosting (Settings). Turn on free photo hosting (Settings) for bigger galleries.'}>
                   <div className="flex flex-wrap gap-2">

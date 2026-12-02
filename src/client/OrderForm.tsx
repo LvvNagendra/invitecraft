@@ -10,6 +10,7 @@ import { plusDays } from '../lib/demos';
 import { displayNames, downloadBlob, fmtDate, fmtTime, slug, uid, waLink } from '../lib/util';
 import { Experience } from '../guest/Experience';
 import { Btn, cx, Field, Toaster, toast } from '../admin/ui';
+import { SONGS } from '../admin/MusicPicker';
 
 const STEPS = ['Occasion', 'Names', 'Date & Venue', 'Message', 'Photos', 'Send'] as const;
 const DRAFT_KEY = 'invitecraft-client-form';
@@ -256,14 +257,16 @@ export function OrderForm({ profile }: { profile: BusinessProfile }) {
                 </Field>
                 <Field label="Background music">
                   <div className="grid gap-2">
-                    {([['melody', '🎵 Soft traditional melody'], ['own', '🎶 Our own song (we will send it)'], ['none', '🔇 No music']] as const).map(([m, l]) => {
+                    {[...SONGS.map((s) => [s.id, `${s.emoji} ${s.title}`, s.mood] as const), ['own', '🎶 Our own song', 'We will send the MP3 in the WhatsApp chat'] as const, ['none', '🔇 No music', ''] as const].map(([m, l, mood]) => {
                       const on = m === 'own' ? ownSong : !ownSong && inv.music === m;
                       return (
-                        <button key={m} type="button" onClick={() => { setOwnSong(m === 'own'); up({ music: m === 'none' ? 'none' : 'melody' }); }} className={cx('rounded-xl border bg-white px-4 py-3 text-left text-sm', on ? 'border-brand-500 font-semibold ring-2 ring-brand-400/30' : 'border-stone-200')}>
+                        <button key={m} type="button" onClick={() => { setOwnSong(m === 'own'); up({ music: m === 'own' ? 'love' : (m as Invitation['music']) }); }} className={cx('rounded-xl border bg-white px-4 py-3 text-left text-sm', on ? 'border-brand-500 font-semibold ring-2 ring-brand-400/30' : 'border-stone-200')}>
                           {l}
+                          {mood && <span className="block text-xs font-normal text-stone-500">{mood}</span>}
                         </button>
                       );
                     })}
+                    <p className="text-xs text-stone-500">Tip: tap <b>Preview</b> below to hear the music with your invitation.</p>
                   </div>
                 </Field>
               </>

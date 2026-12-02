@@ -129,3 +129,34 @@ export async function fetchPublished(id: string, repo = DEFAULT_REPO): Promise<P
   return { events: [], gallery: [], rsvpEnabled: false, effects: true, music: 'melody', ...p, hostA: p.hostA || { name: '' } };
 }
 
+/* ---------------- songs ---------------- */
+
+export const MAX_SONG_MB = 10;
+
+/** Uploads an audio file (MP3/M4A) to the media branch and returns its public URL. */
+export async function uploadSong(file: File, s: Settings, onProgress?: (msg: string) => void): Promise<string> {
+  if (file.size > MAX_SONG_MB * 1024 * 1024) throw new Error(`Song is larger than ${MAX_SONG_MB} MB — please trim or compress it`);
+  const repo = s.ghRepo!.trim();
+  onProgress?.('Reading song…');
+  const buf = new Uint8Array(await file.arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  const ext = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
+  const safe = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'song';
+  const path = `songs/${Date.now().toString(36)}-${safe}.${ext}`;
+  onProgress?.('Uploading song…');
+  const put = () =>
+    fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+      method: 'PUT',
+      headers: headers(s),
+      body: JSON.stringify({ message: `Add song ${safe}`, content: btoa(bin), branch: BRANCH }),
+    });
+  let r = await put();
+  if (r.status === 404 || r.status === 422) {
+    await ensureBranch(s);
+    r = await put();
+  }
+  if (!r.ok) throw new Error(r.status === 401 ? 'GitHub token is invalid or expired' : `Upload failed (${r.status})`);
+  return `https://raw.githubusercontent.com/${repo}/${BRANCH}/${path}`;
+}
+

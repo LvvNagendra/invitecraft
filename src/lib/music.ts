@@ -14,7 +14,7 @@ export class MusicPlayer {
   private droneNodes: OscillatorNode[] = [];
   playing = false;
 
-  constructor(private mode: 'melody' | 'love' | 'custom' | 'none', private url?: string) {}
+  constructor(private mode: 'melody' | 'love' | 'piano' | 'festive' | 'custom' | 'none', private url?: string) {}
 
   start() {
     if (this.mode === 'none' || this.playing) return;
@@ -133,6 +133,8 @@ export class MusicPlayer {
 
   private schedule() {
     if (this.mode === 'love') return this.scheduleLove();
+    if (this.mode === 'piano') return this.schedulePiano();
+    if (this.mode === 'festive') return this.scheduleFestive();
     const ctx = this.ctx!;
     const beat = 0.42;
     while (this.nextTime < ctx.currentTime + 0.6) {
@@ -246,5 +248,113 @@ export class MusicPlayer {
     o.connect(lp).connect(g).connect(this.master!);
     o.start(t);
     o.stop(t + dur + 0.1);
+  }
+
+  /* ---------- "Piano Romance": soft arpeggios over I–vi–IV–V with a gentle top melody ---------- */
+  private pianoChords = [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]]; // D, Bm, G, A
+  private pianoTop = [16, 14, 12, 14, 16, 19, 16, 14, 12, 11, 12, 14, 11, 9, 7, 9];
+
+  private schedulePiano() {
+    const ctx = this.ctx!;
+    const beat = 0.48;
+    while (this.nextTime < ctx.currentTime + 0.8) {
+      const bar = Math.floor(this.step / 8);
+      const chord = this.pianoChords[bar % this.pianoChords.length];
+      const i = this.step % 8;
+      const arp = [chord[0], chord[1], chord[2], chord[1] + 12, chord[2], chord[1], chord[0] + 12, chord[2]][i];
+      this.piano(146.83 * Math.pow(2, arp / 12), this.nextTime, 0.07);
+      if (i % 4 === 0) this.piano(293.66 * Math.pow(2, this.pianoTop[(this.step / 4) % this.pianoTop.length] / 12), this.nextTime, 0.12, 3.2);
+      if (i === 0) this.piano(73.42 * Math.pow(2, chord[0] / 12), this.nextTime, 0.09, 3.5);
+      this.nextTime += beat / 2;
+      this.step++;
+    }
+  }
+
+  private piano(freq: number, t: number, vol: number, decay = 2.2) {
+    const ctx = this.ctx!;
+    const o = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    o.type = 'triangle';
+    o2.type = 'sine';
+    o.frequency.value = freq;
+    o2.frequency.value = freq * 2;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(3200, t);
+    lp.frequency.exponentialRampToValueAtTime(700, t + decay);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    const g2 = ctx.createGain();
+    g2.gain.value = 0.18;
+    o.connect(lp);
+    o2.connect(g2).connect(lp);
+    lp.connect(g);
+    g.connect(this.master!);
+    g.connect((this as any).fx);
+    o.start(t); o2.start(t);
+    o.stop(t + decay + 0.1); o2.stop(t + decay + 0.1);
+  }
+
+  /* ---------- "Shehnai Celebration": festive reed melody with a light dholak beat ---------- */
+  private festivePhrases = [
+    [4, 5, 7, 5, 4, 3, 2, 3, 4, 4, 2, 1, 0, 1, 2, -1],
+    [2, 3, 4, 5, 7, 5, 4, 3, 2, 3, 2, 1, 0, 0, 1, -1],
+  ];
+
+  private scheduleFestive() {
+    const ctx = this.ctx!;
+    const beat = 0.3;
+    while (this.nextTime < ctx.currentTime + 0.6) {
+      const phrase = this.festivePhrases[Math.floor(this.step / 16) % this.festivePhrases.length];
+      const deg = phrase[this.step % 16];
+      if (deg >= 0) this.reed(293.66 * Math.pow(2, this.scale[deg] / 12), this.nextTime, beat * 0.95);
+      // dholak: low "dha" on 1 and 3, light "na" on the off-beats
+      if (this.step % 4 === 0) this.drum(this.nextTime, 90, 0.35);
+      else if (this.step % 2 === 0) this.drum(this.nextTime, 160, 0.18);
+      this.nextTime += beat;
+      this.step++;
+    }
+  }
+
+  private reed(freq: number, t: number, dur: number) {
+    const ctx = this.ctx!;
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(freq * 0.97, t);
+    o.frequency.exponentialRampToValueAtTime(freq, t + 0.05);
+    const vib = ctx.createOscillator();
+    vib.frequency.value = 6;
+    const vg = ctx.createGain();
+    vg.gain.value = freq * 0.008;
+    vib.connect(vg).connect(o.frequency);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1400;
+    bp.Q.value = 1.4;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.11, t + 0.04);
+    g.gain.setValueAtTime(0.1, t + dur * 0.8);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.08);
+    o.connect(bp).connect(g);
+    g.connect(this.master!);
+    g.connect((this as any).fx);
+    [o, vib].forEach((x) => { x.start(t); x.stop(t + dur + 0.12); });
+  }
+
+  private drum(t: number, freq: number, vol: number) {
+    const ctx = this.ctx!;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq * 1.8, t);
+    o.frequency.exponentialRampToValueAtTime(freq, t + 0.08);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    o.connect(g).connect(this.master!);
+    o.start(t);
+    o.stop(t + 0.3);
   }
 }

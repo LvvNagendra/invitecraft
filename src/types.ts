@@ -10,7 +10,7 @@ export type Lang = 'en' | 'te' | 'hi';
 
 export type ThemeId = 'royal' | 'temple' | 'blush' | 'emerald' | 'midnight' | 'peacock' | 'sage' | 'ivory';
 
-export type MusicMode = 'melody' | 'love' | 'custom' | 'none';
+export type MusicMode = 'melody' | 'love' | 'piano' | 'festive' | 'custom' | 'none';
 
 export interface Person {
   name: string;
@@ -101,6 +101,7 @@ export interface Invitation {
   effects: boolean;
   music: MusicMode;
   musicUrl?: string;
+  musicName?: string; // shown in the editor for an uploaded song
 
   // ---------- admin-only (never put into share links) ----------
   clientId?: string;
