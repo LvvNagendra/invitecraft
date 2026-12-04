@@ -64,6 +64,39 @@ function OurSongField({ inv, up }: { inv: Invitation; up: (p: Partial<Invitation
   );
 }
 
+/** Real recorded songs stored on our own site (free licenses) — play in the background, no ads. */
+export const SONG_LIBRARY: { file: string; title: string; mood: string; emoji: string }[] = [
+  { file: 'music/love-bgm.mp3', title: 'Love BGM (South Indian)', mood: 'Romantic acoustic · weddings & engagements · 1:41', emoji: '💞' },
+];
+
+function SongLibrary({ inv, up, playing, preview }: { inv: Invitation; up: (p: Partial<Invitation>) => void; playing: string | null; preview: (m: MusicMode, url?: string) => void }) {
+  return (
+    <div className="rounded-2xl border border-brand-200 bg-gradient-to-br from-brand-50 to-white p-3">
+      <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-stone-800">🎧 Song Library <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">real songs · no ads</span></p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {SONG_LIBRARY.map((s) => {
+          const selected = inv.music === 'custom' && inv.musicUrl === s.file;
+          const key = `custom:${s.file}`;
+          return (
+            <div key={s.file} className={cx('flex items-center gap-3 rounded-2xl border p-3', selected ? 'border-brand-500 bg-white ring-2 ring-brand-400/30' : 'border-stone-200 bg-white hover:border-brand-400')}>
+              <button type="button" onClick={() => up({ music: 'custom', musicUrl: s.file, musicName: s.title, songVideo: '', songTitle: '' })} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-2xl">{s.emoji}</span>
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1.5 text-sm font-semibold text-stone-800">{s.title}{selected && <Check className="h-4 w-4 text-brand-500" />}</span>
+                  <span className="block text-xs text-stone-500">{s.mood}</span>
+                </span>
+              </button>
+              <button type="button" onClick={() => preview('custom', s.file)} aria-label={`Preview ${s.title}`} className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-full', playing === key ? 'bg-wine-800 text-white' : 'bg-stone-100 text-stone-700 hover:bg-brand-100')}>
+                {playing === key ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export const SONGS:{ id: MusicMode; title: string; mood: string; emoji: string }[] = [
   { id: 'melody', title: 'Veena Melody', mood: 'Traditional · temple feel · weddings & housewarmings', emoji: '🪕' },
   { id: 'love', title: 'Love Theme', mood: 'Slow romantic flute · engagements & weddings', emoji: '💞' },
@@ -116,6 +149,8 @@ export function MusicPicker({ inv, up, settings }: { inv: Invitation; up: (p: Pa
 
   return (
     <div className="space-y-3">
+      <SongLibrary inv={inv} up={up} playing={playing} preview={preview} />
+      <p className="pt-1 text-xs font-semibold uppercase tracking-wide text-stone-400">Instrumental tunes</p>
       <div className="grid gap-2 sm:grid-cols-2">
         {SONGS.map((s) => (
           <div key={s.id} className={card(inv.music === s.id)}>
