@@ -102,6 +102,8 @@ export interface Invitation {
   music: MusicMode;
   musicUrl?: string;
   musicName?: string; // shown in the editor for an uploaded song
+  songVideo?: string; // "Our Song": official YouTube video link (plays in a visible player)
+  songTitle?: string; // e.g. "Inkem Inkem Inkem Kaavaale — Geetha Govindam"
 
   // ---------- admin-only (never put into share links) ----------
   clientId?: string;

@@ -5,7 +5,7 @@ import {
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { PublicInvitation } from '../types';
 import { EVENTS, isLight, LANG_FONT, T, THEMES, type Theme } from '../lib/themes';
-import { displayNames, downloadBlob, eventDate, fmtDate, fmtTime, mapsLink, waLink } from '../lib/util';
+import { displayNames, downloadBlob, eventDate, fmtDate, fmtTime, mapsLink, parseYouTube, waLink } from '../lib/util';
 import { buildIcs, googleCalendarLink } from '../lib/media';
 import { MusicPlayer } from '../lib/music';
 import { Particles, type ParticlesHandle } from '../components/Particles';
@@ -21,6 +21,7 @@ interface Ctx {
   root: RefObject<HTMLDivElement>;
   guest?: string;
   link?: string;
+  pauseMusic: () => void;
 }
 const C = createContext<Ctx>(null as any);
 const useC = () => useContext(C);
@@ -64,7 +65,8 @@ export function Experience({ data, guest, embedded, link, startAt, backdrop = !e
     ? `${data.hostA.name.charAt(0)}${data.hostB.name.charAt(0)}`
     : data.hostA.name.charAt(0) || '✦';
 
-  const ctx: Ctx = { inv: data, theme, t, root, guest, link };
+  const pauseMusic = () => { player.stop(); setMusicOn(false); };
+  const ctx: Ctx = { inv: data, theme, t, root, guest, link, pauseMusic };
 
   return (
     <C.Provider value={ctx}>
@@ -412,6 +414,9 @@ function Main({ onReplay, onFireworks }: { onReplay: () => void; onFireworks: ()
           <Gallery />
         </section>
       )}
+
+      {/* our song */}
+      {inv.songVideo && <OurSong />}
 
       {/* families */}
       {inv.families && inv.families.some((f) => f.members.trim()) && (
@@ -905,5 +910,65 @@ function ScratchDate({ onReveal }: { onReveal: () => void }) {
       </div>
       {!done && <button type="button" onClick={() => { setDone(true); onReveal(); }} className="mt-2 text-[11px] underline opacity-60">{t.skip}</button>}
     </div>
+  );
+}
+
+/* ---------------- "Our Song": official YouTube video in a visible player ---------------- */
+
+function loadYouTubeApi(): Promise<any> {
+  const w = window as any;
+  if (w.YT?.Player) return Promise.resolve(w.YT);
+  return new Promise((resolve) => {
+    const prev = w.onYouTubeIframeAPIReady;
+    w.onYouTubeIframeAPIReady = () => { prev?.(); resolve(w.YT); };
+    if (!document.getElementById('yt-iframe-api')) {
+      const sc = document.createElement('script');
+      sc.id = 'yt-iframe-api';
+      sc.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(sc);
+    }
+  });
+}
+
+function OurSong() {
+  const { inv, theme, pauseMusic } = useC();
+  const yt = parseYouTube(inv.songVideo);
+  const box = useRef<HTMLDivElement>(null);
+  const pauseRef = useRef(pauseMusic);
+  pauseRef.current = pauseMusic;
+
+  useEffect(() => {
+    if (!yt) return;
+    let alive = true;
+    let p: any;
+    loadYouTubeApi().then((YT) => {
+      if (!alive || !box.current) return;
+      p = new YT.Player(box.current, {
+        videoId: yt.id,
+        host: 'https://www.youtube-nocookie.com',
+        playerVars: { start: yt.start, playsinline: 1, rel: 0, modestbranding: 1 },
+        // when the guest plays the song, the background tune steps aside
+        events: { onStateChange: (e: any) => { if (e.data === 1) pauseRef.current(); } },
+      });
+    });
+    return () => { alive = false; try { p?.destroy(); } catch { /* already gone */ } };
+  }, [yt?.id, yt?.start]);
+
+  if (!yt) return null;
+  return (
+    <section className="px-5 pt-20">
+      <SectionTitle>{inv.lang === 'te' ? 'మా పాట' : inv.lang === 'hi' ? 'हमारा गीत' : 'Our Song'}</SectionTitle>
+      <Reveal>
+        <div className="rounded-[28px] p-[3px] shadow-2xl" style={{ background: `linear-gradient(135deg, ${theme.gold}, ${theme.gold2}, ${theme.gold})` }}>
+          <div className="overflow-hidden rounded-[25px] bg-black">
+            <div className="relative aspect-video w-full [&_iframe]:absolute [&_iframe]:inset-0 [&_iframe]:h-full [&_iframe]:w-full">
+              <div ref={box} />
+            </div>
+          </div>
+        </div>
+        {inv.songTitle && <p className="mt-4 text-center font-script text-3xl" style={{ color: theme.gold2 }}>🎶 {inv.songTitle}</p>}
+        <p className="mt-1 text-center text-xs opacity-70">{inv.lang === 'te' ? '▶ నొక్కి వినండి' : inv.lang === 'hi' ? '▶ दबाकर सुनें' : 'Tap ▶ to play — the background music pauses automatically'}</p>
+      </Reveal>
+    </section>
   );
 }

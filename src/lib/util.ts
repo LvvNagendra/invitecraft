@@ -172,6 +172,16 @@ export function waLink(text: string, phone?: string) {
 
 /* ---------------- maps ---------------- */
 
+/** Reads a YouTube link (watch, youtu.be, shorts, embed, music) → { id, start seconds }. */
+export function parseYouTube(url?: string): { id: string; start: number } | null {
+  if (!url) return null;
+  const m = url.trim().match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
+  if (!m) return null;
+  const t = url.match(/[?&](?:t|start)=(\d+h)?(\d+m)?(\d+)s?/);
+  const start = t ? (parseInt(t[1] || '0') * 3600 + parseInt(t[2] || '0') * 60 + parseInt(t[3] || '0')) : 0;
+  return { id: m[1], start };
+}
+
 export function mapsLink(inv: Pick<Invitation, 'mapUrl' | 'venueName' | 'venueAddress'>) {
   const m = inv.mapUrl?.trim() || '';
   if (/^https?:\/\//i.test(m)) return m;

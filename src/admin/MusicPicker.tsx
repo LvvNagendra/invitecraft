@@ -1,4 +1,5 @@
-import { Check, Link2, Music, Pause, Play, Upload } from 'lucide-react';
+import { Check, Link2, Music, Pause, Play, Upload, Youtube } from 'lucide-react';
+import { parseYouTube } from '../lib/util';
 import { useEffect, useRef, useState } from 'react';
 import type { Invitation, MusicMode, Settings } from '../types';
 import { MusicPlayer } from '../lib/music';
@@ -6,7 +7,64 @@ import { hostingReady, MAX_SONG_MB, uploadSong } from '../lib/hosting';
 import { go } from '../lib/router';
 import { Btn, cx, toast } from './ui';
 
-export const SONGS: { id: MusicMode; title: string; mood: string; emoji: string }[] = [
+/** Famous Telugu songs families love at events — found on YouTube from their official channels. */
+export const TELUGU_SONGS: { title: string; film: string; for: string }[] = [
+  { title: 'Inkem Inkem Inkem Kaavaale', film: 'Geetha Govindam', for: 'Engagement · wedding' },
+  { title: 'Vachindamma', film: 'Geetha Govindam', for: 'Wedding · bride entry' },
+  { title: 'Samajavaragamana', film: 'Ala Vaikunthapurramuloo', for: 'Wedding · reception' },
+  { title: 'Nee Kannu Neeli Samudram', film: 'Uppena', for: 'Love · pre-wedding' },
+  { title: 'Priyathama Priyathama', film: 'Majili', for: 'Love · anniversary' },
+  { title: 'Yenno Yenno', film: 'Malli Malli Idi Rani Roju', for: 'Engagement · love' },
+  { title: 'Seetha Kalyana Vaibhogame', film: 'Govindudu Andarivadele', for: 'Wedding · muhurtham' },
+  { title: 'Butta Bomma', film: 'Ala Vaikunthapurramuloo', for: 'Sangeet · reception' },
+  { title: 'Bullettu Bandi', film: 'Telugu folk song', for: 'Haldi · baraat · bride' },
+  { title: 'Saranga Dariya', film: 'Love Story', for: 'Sangeet · haldi' },
+];
+
+function OurSongField({ inv, up }: { inv: Invitation; up: (p: Partial<Invitation>) => void }) {
+  const yt = parseYouTube(inv.songVideo);
+  return (
+    <div className="rounded-2xl border border-stone-200 bg-white p-4">
+      <p className="flex items-center gap-2 text-sm font-semibold text-stone-800"><Youtube className="h-4 w-4 text-red-600" /> Our Song — famous Telugu song</p>
+      <p className="mt-0.5 text-xs text-stone-500">
+        Shows the song's official YouTube video as an “Our Song” section. Guests tap ▶ and the background music pauses. This is the allowed way to use film songs.
+      </p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr]">
+        <input className="input" value={inv.songVideo || ''} onChange={(e) => up({ songVideo: e.target.value })} placeholder="Paste YouTube link (youtube.com/watch?v=… or youtu.be/…)" />
+        <input className="input" value={inv.songTitle || ''} onChange={(e) => up({ songTitle: e.target.value })} placeholder="Song name (shown under the video)" />
+      </div>
+      {inv.songVideo && !yt && <p className="mt-1 text-xs text-red-600">That doesn't look like a YouTube video link.</p>}
+      {yt && (
+        <div className="mt-3 flex items-center gap-3">
+          <img src={`https://i.ytimg.com/vi/${yt.id}/mqdefault.jpg`} alt="" className="h-14 w-24 rounded-lg object-cover" />
+          <p className="flex-1 text-xs text-emerald-700">✓ Video found{yt.start ? ` · starts at ${Math.floor(yt.start / 60)}:${String(yt.start % 60).padStart(2, '0')}` : ''}</p>
+          <button type="button" onClick={() => up({ songVideo: '', songTitle: '' })} className="text-xs text-red-500">Remove</button>
+        </div>
+      )}
+      <details className="mt-3">
+        <summary className="cursor-pointer text-xs font-semibold text-brand-600">Popular Telugu event songs — tap to find on YouTube</summary>
+        <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
+          {TELUGU_SONGS.map((s) => (
+            <a
+              key={s.title}
+              href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${s.title} ${s.film} official`)}`}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => !inv.songTitle && up({ songTitle: `${s.title} — ${s.film}` })}
+              className="rounded-xl border border-stone-200 px-3 py-2 text-xs hover:border-brand-400 hover:bg-brand-50"
+            >
+              <span className="font-semibold text-stone-800">{s.title}</span>
+              <span className="block text-stone-500">{s.film} · {s.for}</span>
+            </a>
+          ))}
+        </div>
+        <p className="mt-2 text-[11px] text-stone-400">Pick the video from the official music label's channel (e.g. Aditya Music, Lahari Music, T-Series Telugu), tap Share → Copy link, and paste it above. Add “?t=45” to the link to start at 45 seconds.</p>
+      </details>
+    </div>
+  );
+}
+
+export const SONGS:{ id: MusicMode; title: string; mood: string; emoji: string }[] = [
   { id: 'melody', title: 'Veena Melody', mood: 'Traditional · temple feel · weddings & housewarmings', emoji: '🪕' },
   { id: 'love', title: 'Love Theme', mood: 'Slow romantic flute · engagements & weddings', emoji: '💞' },
   { id: 'piano', title: 'Piano Romance', mood: 'Soft modern piano · receptions & anniversaries', emoji: '🎹' },
@@ -107,6 +165,8 @@ export function MusicPicker({ inv, up, settings }: { inv: Invitation; up: (p: Pa
           placeholder="https://…/song.mp3 (a direct link that plays in the browser)"
         />
       </details>
+
+      <OurSongField inv={inv} up={up} />
 
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] text-stone-400">Use only songs you have permission to use. Music starts when the guest taps the envelope.</p>
