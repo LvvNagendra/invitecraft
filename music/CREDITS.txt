@@ -1,0 +1,7 @@
+Song Library — music used inside InviteCraft invitations
+
+love-bgm.mp3
+  "Love BGM no copyright" by KamaleshSiddu
+  Source: https://pixabay.com/music/world-love-bgm-no-copyright-13350/
+  License: Pixabay Content License (free for commercial use, no attribution required).
+  Used as background music inside invitations; not offered for separate download.
