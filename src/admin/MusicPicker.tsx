@@ -27,7 +27,7 @@ function OurSongField({ inv, up }: { inv: Invitation; up: (p: Partial<Invitation
     <div className="rounded-2xl border border-stone-200 bg-white p-4">
       <p className="flex items-center gap-2 text-sm font-semibold text-stone-800"><Youtube className="h-4 w-4 text-red-600" /> Our Song — famous Telugu song</p>
       <p className="mt-0.5 text-xs text-stone-500">
-        Shows the song's official YouTube video as an “Our Song” section. Guests tap ▶ and the background music pauses. This is the allowed way to use film songs.
+        Plays automatically when the guest opens the envelope, in a small “Now playing” card they can close. When a song is set, the background tune above is switched off. Uses the official YouTube video, which is the allowed way to play film songs.
       </p>
       <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr]">
         <input className="input" value={inv.songVideo || ''} onChange={(e) => up({ songVideo: e.target.value })} placeholder="Paste YouTube link (youtube.com/watch?v=… or youtu.be/…)" />

@@ -36,7 +36,48 @@ export function Experience({ data, guest, embedded, link, startAt, backdrop = !e
   const [musicOn, setMusicOn] = useState(false);
   const fx = useRef<ParticlesHandle>(null);
   const root = useRef<HTMLDivElement>(null);
-  const player = useMemo(() => new MusicPlayer(data.music, data.musicUrl), [data.music, data.musicUrl]);
+  const song = parseYouTube(data.songVideo); // a famous song replaces the background tune
+  const player = useMemo(() => new MusicPlayer(song ? 'none' : data.music, data.musicUrl), [data.music, data.musicUrl, !!song]);
+  const songPlayer = useRef<any>(null);
+  const songBox = useRef<HTMLDivElement>(null);
+  const wantSong = useRef(false);
+  const [songState, setSongState] = useState<'idle' | 'playing' | 'paused'>('idle');
+  const [songShown, setSongShown] = useState(false);
+
+  useEffect(() => {
+    if (!song) return;
+    let alive = true;
+    let p: any;
+    loadYouTubeApi().then((YT) => {
+      if (!alive || !songBox.current) return;
+      p = new YT.Player(songBox.current, {
+        videoId: song.id,
+        host: 'https://www.youtube-nocookie.com',
+        width: '100%',
+        height: '100%',
+        playerVars: { start: song.start, playsinline: 1, rel: 0, modestbranding: 1, loop: 1, playlist: song.id },
+        events: {
+          onReady: () => { songPlayer.current = p; if (wantSong.current) p.playVideo(); },
+          onStateChange: (e: any) => {
+            if (e.data === 1) setSongState('playing');
+            else if (e.data === 2 || e.data === 0) setSongState('paused');
+          },
+        },
+      });
+    });
+    return () => { alive = false; songPlayer.current = null; try { p?.destroy(); } catch { /* gone */ } };
+  }, [song?.id, song?.start]);
+
+  const playSong = () => {
+    wantSong.current = true;
+    setSongShown(true);
+    songPlayer.current?.playVideo?.(); // runs inside the tap, so phones allow the sound
+  };
+  const stopSong = () => {
+    wantSong.current = false;
+    songPlayer.current?.pauseVideo?.();
+    setSongShown(false);
+  };
 
   useEffect(() => () => player.dispose(), [player]);
   useEffect(() => {
@@ -56,6 +97,7 @@ export function Experience({ data, guest, embedded, link, startAt, backdrop = !e
   useEffect(() => setStage(startAt ?? 'envelope'), [startAt]);
 
   const startMusic = () => {
+    if (song) return playSong();
     if (data.music === 'none') return;
     player.start();
     setMusicOn(true);
@@ -130,7 +172,35 @@ export function Experience({ data, guest, embedded, link, startAt, backdrop = !e
           )}
         </AnimatePresence>
 
-        {stage !== 'envelope' && data.music !== 'none' && (
+        {/* Now playing: the famous song in a small visible player (starts when the envelope is tapped) */}
+        {song && (
+          <div
+            className={`absolute bottom-[84px] left-3 z-40 transition-all duration-500 ${songShown ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'}`}
+            style={{ width: 200 }}
+          >
+            <div className="mb-1.5 flex items-center justify-between gap-2 rounded-full px-3 py-1 text-[11px] shadow-lg backdrop-blur-md" style={{ background: `${theme.bg1}e6`, color: theme.gold2, border: `1px solid ${theme.gold}66` }}>
+              <span className="truncate">{songState === 'playing' ? '🎶 Now playing' : '🎵 Our song'}{data.songTitle ? ` · ${data.songTitle.split(' — ')[0]}` : ''}</span>
+              <button type="button" onClick={stopSong} aria-label="Close song" className="shrink-0 rounded-full px-1 text-sm leading-none opacity-80 hover:opacity-100">✕</button>
+            </div>
+            <div className="overflow-hidden rounded-2xl shadow-2xl" style={{ width: 200, height: 200, border: `2px solid ${theme.gold}`, background: '#000' }}>
+              <div className="relative h-full w-full [&_iframe]:absolute [&_iframe]:inset-0 [&_iframe]:h-full [&_iframe]:w-full"><div ref={songBox} /></div>
+            </div>
+          </div>
+        )}
+
+        {stage !== 'envelope' && song && (
+          <button
+            type="button"
+            onClick={() => (songShown && songState === 'playing' ? stopSong() : playSong())}
+            aria-label={t.music}
+            className="absolute right-3 top-3 z-40 flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md"
+            style={{ borderColor: `${theme.gold}88`, background: '#00000040', color: theme.gold2 }}
+          >
+            {songShown && songState === 'playing' ? <Music className="h-4 w-4 animate-pulse" /> : <Music2 className="h-4 w-4 opacity-50" />}
+            {!(songShown && songState === 'playing') && <span className="absolute h-[2px] w-5 rotate-45 rounded" style={{ background: theme.gold2 }} />}
+          </button>
+        )}
+        {stage !== 'envelope' && !song && data.music !== 'none' && (
           <button
             type="button"
             onClick={() => setMusicOn(player.toggle())}
@@ -414,9 +484,6 @@ function Main({ onReplay, onFireworks }: { onReplay: () => void; onFireworks: ()
           <Gallery />
         </section>
       )}
-
-      {/* our song */}
-      {inv.songVideo && <OurSong />}
 
       {/* families */}
       {inv.families && inv.families.some((f) => f.members.trim()) && (
@@ -913,7 +980,7 @@ function ScratchDate({ onReveal }: { onReveal: () => void }) {
   );
 }
 
-/* ---------------- "Our Song": official YouTube video in a visible player ---------------- */
+/* ---------------- "Our Song": official YouTube video (shown in the Now Playing card) ---------------- */
 
 function loadYouTubeApi(): Promise<any> {
   const w = window as any;
@@ -930,45 +997,3 @@ function loadYouTubeApi(): Promise<any> {
   });
 }
 
-function OurSong() {
-  const { inv, theme, pauseMusic } = useC();
-  const yt = parseYouTube(inv.songVideo);
-  const box = useRef<HTMLDivElement>(null);
-  const pauseRef = useRef(pauseMusic);
-  pauseRef.current = pauseMusic;
-
-  useEffect(() => {
-    if (!yt) return;
-    let alive = true;
-    let p: any;
-    loadYouTubeApi().then((YT) => {
-      if (!alive || !box.current) return;
-      p = new YT.Player(box.current, {
-        videoId: yt.id,
-        host: 'https://www.youtube-nocookie.com',
-        playerVars: { start: yt.start, playsinline: 1, rel: 0, modestbranding: 1 },
-        // when the guest plays the song, the background tune steps aside
-        events: { onStateChange: (e: any) => { if (e.data === 1) pauseRef.current(); } },
-      });
-    });
-    return () => { alive = false; try { p?.destroy(); } catch { /* already gone */ } };
-  }, [yt?.id, yt?.start]);
-
-  if (!yt) return null;
-  return (
-    <section className="px-5 pt-20">
-      <SectionTitle>{inv.lang === 'te' ? 'మా పాట' : inv.lang === 'hi' ? 'हमारा गीत' : 'Our Song'}</SectionTitle>
-      <Reveal>
-        <div className="rounded-[28px] p-[3px] shadow-2xl" style={{ background: `linear-gradient(135deg, ${theme.gold}, ${theme.gold2}, ${theme.gold})` }}>
-          <div className="overflow-hidden rounded-[25px] bg-black">
-            <div className="relative aspect-video w-full [&_iframe]:absolute [&_iframe]:inset-0 [&_iframe]:h-full [&_iframe]:w-full">
-              <div ref={box} />
-            </div>
-          </div>
-        </div>
-        {inv.songTitle && <p className="mt-4 text-center font-script text-3xl" style={{ color: theme.gold2 }}>🎶 {inv.songTitle}</p>}
-        <p className="mt-1 text-center text-xs opacity-70">{inv.lang === 'te' ? '▶ నొక్కి వినండి' : inv.lang === 'hi' ? '▶ दबाकर सुनें' : 'Tap ▶ to play — the background music pauses automatically'}</p>
-      </Reveal>
-    </section>
-  );
-}
