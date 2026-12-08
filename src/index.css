@@ -79,3 +79,8 @@ textarea.input { resize: vertical; min-height: 5rem; }
 
 /* letter-spacing breaks Telugu / Devanagari conjuncts */
 [data-lang="te"] [class*="tracking-"], [data-lang="hi"] [class*="tracking-"] { letter-spacing: 0 !important; }
+
+/* marigold toran gently swaying */
+@keyframes toran-sway { from { transform: rotate(-.6deg); } to { transform: rotate(.6deg); } }
+.toran-sway { transform-origin: top center; animation: toran-sway 4s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .toran-sway { animation: none; } }

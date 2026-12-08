@@ -88,7 +88,9 @@ export interface Invitation {
   story?: StoryItem[]; // love story / journey timeline
   families?: FamilyGroup[]; // "awaiting your gracious presence"
   wishes?: Wish[]; // wishes wall (curated by the family)
-  scratchReveal?: boolean; // scratch card to reveal the date
+  scratchReveal?: boolean; // scratch card to reveal the date (older invitations)
+  reveal?: 'scroll' | 'scratch' | 'none'; // Save-the-date reveal style
+  opening?: 'envelope' | 'book'; // how the invitation opens
   slug?: string; // pretty short link: #/v/lilly-nagendra
 
   hostPhone: string; // WhatsApp number for RSVP and wishes

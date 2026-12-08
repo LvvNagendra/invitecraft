@@ -70,7 +70,7 @@ export function demos(): Demo[] {
           { id: 'w1', name: 'Uncle Ramesh', text: 'Wishing you both a lifetime of love, laughter and togetherness. God bless!' },
           { id: 'w2', name: 'Kavya (best friend)', text: 'From college friends to forever — so happy for you two! ❤️' },
         ],
-        scratchReveal: true,
+        opening: 'book', reveal: 'scroll',
         rsvpEnabled: true, rsvpBy: plusDays(18), effects: true, music: 'melody',
       },
     },

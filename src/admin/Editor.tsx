@@ -252,8 +252,29 @@ export function Editor({ id, newType }: { id?: string; newType?: EventType }) {
 
             {tab === 'Music & Effects' && (
               <div className="space-y-5">
-                <Field label="Envelope headline" hint="Shown before the guest taps to open.">
+                <Field label="Opening headline" hint="Shown on the envelope / book screen before the guest taps to open.">
                   <input className="input" value={inv.envelopeText || ''} onChange={(e) => up({ envelopeText: e.target.value })} placeholder="A Special Invitation Awaits You" />
+                </Field>
+                <Field label="Opening style" hint="What guests see first, before the invitation opens.">
+                  <div className="grid grid-cols-2 gap-2">
+                    {([['envelope', '💌', 'Envelope', 'Wax-sealed envelope, letter slides out'], ['book', '📖', 'Royal book', 'Album cover swings open like a card book']] as const).map(([v, ic, l, d]) => (
+                      <button key={v} type="button" onClick={() => up({ opening: v })} className={cx('rounded-2xl border p-3 text-left transition', (inv.opening || 'envelope') === v ? 'border-brand-500 bg-brand-50 ring-2 ring-brand-400/30' : 'border-stone-200 hover:border-brand-400')}>
+                        <span className="text-2xl">{ic}</span>
+                        <span className="mt-1 block text-sm font-semibold text-stone-800">{l}</span>
+                        <span className="block text-xs text-stone-500">{d}</span>
+                      </button>
+                    ))}
+                  </div>
+                </Field>
+                <Field label="Save-the-date surprise" hint="An interactive moment before the countdown — petals shower when revealed.">
+                  <div className="grid grid-cols-3 gap-2">
+                    {([['scroll', '🎐', 'Pull the scroll'], ['scratch', '🪙', 'Scratch card'], ['none', '—', 'None']] as const).map(([v, ic, l]) => (
+                      <button key={v} type="button" onClick={() => up({ reveal: v, scratchReveal: v === 'scratch' })} className={cx('rounded-2xl border p-3 text-center transition', (inv.reveal ?? (inv.scratchReveal ? 'scratch' : 'scroll')) === v ? 'border-brand-500 bg-brand-50 ring-2 ring-brand-400/30' : 'border-stone-200 hover:border-brand-400')}>
+                        <span className="text-xl">{ic}</span>
+                        <span className="mt-1 block text-xs font-semibold text-stone-800">{l}</span>
+                      </button>
+                    ))}
+                  </div>
                 </Field>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Toggle label={`Animated effects (${ev.particles.join(' + ')})`} checked={inv.effects} onChange={(v) => up({ effects: v })} />
@@ -522,7 +543,6 @@ function StoryFamilyTab({ inv, up }: { inv: Invitation; up: (p: Partial<Invitati
       </div>
 
       <div className="space-y-3 border-t border-stone-100 pt-6">
-        <Toggle label="Scratch card to reveal the date (fun surprise)" checked={!!inv.scratchReveal} onChange={(v) => up({ scratchReveal: v })} />
         <Field label="Link name (for short links)" hint={`Guests get …/invitecraft/#/v/${linkSlug(inv)} — letters, numbers and dashes.`}>
           <input className="input" value={inv.slug || ''} onChange={(e) => up({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-') })} placeholder={linkSlug({ ...inv, slug: '' })} />
         </Field>

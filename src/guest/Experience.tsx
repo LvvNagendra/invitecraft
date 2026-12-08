@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  CalendarHeart, CalendarPlus, ChevronDown, Clock, Gem, Heart, MapPin, Music, Music2, RotateCcw, Send, Shirt, Sparkles, X,
+  CalendarPlus, ChevronDown, Gem, Heart, MapPin, Music, Music2, RotateCcw, Send, Shirt, Sparkles, X,
 } from 'lucide-react';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { PublicInvitation } from '../types';
@@ -10,7 +10,8 @@ import { buildIcs, googleCalendarLink } from '../lib/media';
 import { MusicPlayer } from '../lib/music';
 import { Particles, type ParticlesHandle } from '../components/Particles';
 import { Avatar, Corner, Divider, GoldText, Mandala } from '../components/Ornaments';
-import { Envelope } from './Envelope';
+import { BookCover, Envelope } from './Envelope';
+import { EventCards, SaveTheDateScroll, ScrollProgress, Toran, TORAN_TYPES, VenueActions } from './Extras';
 
 type Stage = 'envelope' | 'intro' | 'main';
 
@@ -22,6 +23,7 @@ interface Ctx {
   guest?: string;
   link?: string;
   pauseMusic: () => void;
+  celebrate: () => void;
 }
 const C = createContext<Ctx>(null as any);
 const useC = () => useContext(C);
@@ -108,12 +110,16 @@ export function Experience({ data, guest, embedded, link, startAt, backdrop = !e
     : data.hostA.name.charAt(0) || '✦';
 
   const pauseMusic = () => { player.stop(); setMusicOn(false); };
-  const ctx: Ctx = { inv: data, theme, t, root, guest, link, pauseMusic };
+  const celebrate = () => { if (data.effects !== false) fx.current?.burst(undefined, undefined, ev.burst, 80); };
+  const ctx: Ctx = { inv: data, theme, t, root, guest, link, pauseMusic, celebrate };
+  const Cover = data.opening === 'book' ? BookCover : Envelope;
+  const toran = stage === 'main' && data.effects !== false && TORAN_TYPES.includes(data.type);
 
   return (
     <C.Provider value={ctx}>
       <div
         data-lang={data.lang}
+        onScroll={(e) => { const el = e.currentTarget; if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } }}
         className={`relative overflow-hidden ${embedded ? 'h-full w-full' : 'h-[100dvh] w-full'}`}
         style={{ background: `linear-gradient(170deg, ${theme.bg1} 0%, ${theme.bg2} 55%, ${theme.bg1} 100%)`, color: theme.ink, fontFamily: LANG_FONT[data.lang], ['--glass' as any]: isLight(theme) ? 'rgba(255,255,255,.7)' : 'rgba(255,255,255,.05)' }}
       >
@@ -135,7 +141,7 @@ export function Experience({ data, guest, embedded, link, startAt, backdrop = !e
 
         <AnimatePresence mode="wait">
           {stage === 'envelope' && (
-            <Envelope
+            <Cover
               key="env"
               theme={theme}
               monogram={monogram}
@@ -172,6 +178,8 @@ export function Experience({ data, guest, embedded, link, startAt, backdrop = !e
           )}
         </AnimatePresence>
 
+        {toran && <Toran />}
+
         {/* Now playing: the famous song in a small visible player (starts when the envelope is tapped) */}
         {song && (
           <div
@@ -193,7 +201,7 @@ export function Experience({ data, guest, embedded, link, startAt, backdrop = !e
             type="button"
             onClick={() => (songShown && songState === 'playing' ? stopSong() : playSong())}
             aria-label={t.music}
-            className="absolute right-3 top-3 z-40 flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md"
+            className={`absolute right-3 ${toran ? 'top-9' : 'top-3'} z-40 flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md`}
             style={{ borderColor: `${theme.gold}88`, background: '#00000040', color: theme.gold2 }}
           >
             {songShown && songState === 'playing' ? <Music className="h-4 w-4 animate-pulse" /> : <Music2 className="h-4 w-4 opacity-50" />}
@@ -205,7 +213,7 @@ export function Experience({ data, guest, embedded, link, startAt, backdrop = !e
             type="button"
             onClick={() => setMusicOn(player.toggle())}
             aria-label={t.music}
-            className="absolute right-3 top-3 z-40 flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md"
+            className={`absolute right-3 ${toran ? 'top-9' : 'top-3'} z-40 flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md`}
             style={{ borderColor: `${theme.gold}88`, background: '#00000040', color: theme.gold2 }}
           >
             {musicOn ? <Music className="h-4 w-4 animate-pulse" /> : <Music2 className="h-4 w-4 opacity-50" />}
@@ -352,14 +360,16 @@ function SectionTitle({ children }: { children: ReactNode }) {
 }
 
 function Main({ onReplay, onFireworks }: { onReplay: () => void; onFireworks: () => void }) {
-  const { inv, theme, t, guest } = useC();
+  const { inv, theme, t, guest, root, celebrate } = useC();
   const ev = EVENTS[inv.type];
   const two = ev.twoHosts && !!inv.hostB?.name;
+  const reveal = inv.reveal ?? (inv.scratchReveal ? 'scratch' : 'scroll');
   const [calOpen, setCalOpen] = useState(false);
   const heroPhoto = inv.gallery?.[0];
 
   return (
     <div className="relative mx-auto max-w-md pb-28 md:max-w-xl">
+      <ScrollProgress root={root} theme={theme} />
       {/* hero */}
       <section className="relative flex min-h-[100%] flex-col items-center justify-center overflow-hidden px-6 pb-16 pt-20 text-center" style={{ minHeight: '92vh' }}>
         {heroPhoto && (
@@ -447,33 +457,16 @@ function Main({ onReplay, onFireworks }: { onReplay: () => void; onFireworks: ()
 
       {/* schedule */}
       {inv.events?.length > 0 && (
-        <section className="px-5 pt-20">
-          <SectionTitle>{t.schedule}</SectionTitle>
-          <div className="relative ml-3 border-l pl-6" style={{ borderColor: `${theme.gold}66` }}>
-            {inv.events.map((e, i) => (
-              <Reveal key={e.id} delay={i * 0.08} className="relative mb-6">
-                <span className="absolute -left-[33px] top-3 h-4 w-4 rotate-45 border-2" style={{ borderColor: theme.gold, background: theme.bg1 }} />
-                <div className="rounded-2xl border p-4 backdrop-blur-sm" style={{ borderColor: `${theme.gold}55`, background: 'var(--glass)' }}>
-                  <p className="font-display text-base tracking-wider" style={{ color: theme.gold2 }}>{e.title}</p>
-                  <p className="mt-1 flex items-center gap-1.5 text-sm opacity-90">
-                    <CalendarHeart className="h-3.5 w-3.5" /> {fmtDate(e.date, inv.lang, { weekday: 'short', day: 'numeric', month: 'short' })}
-                    {e.time && <><Clock className="ml-2 h-3.5 w-3.5" /> {fmtTime(e.time, inv.lang)}{e.endTime ? ` – ${fmtTime(e.endTime, inv.lang)}` : ''}</>}
-                  </p>
-                  {e.note && <p className="mt-1 font-serif text-[15px] italic opacity-85">{e.note}</p>}
-                  {e.venue && (
-                    <a href={mapsLink({ venueName: e.venue, venueAddress: '', mapUrl: '' })} target="_blank" rel="noreferrer" className="mt-1.5 flex items-center gap-1.5 text-sm opacity-80 underline-offset-2 hover:underline"><MapPin className="h-3.5 w-3.5" /> {e.venue}</a>
-                  )}
-                  {e.dress && <p className="mt-1 flex items-center gap-1.5 text-sm opacity-75"><Shirt className="h-3.5 w-3.5" /> {e.dress}</p>}
-                </div>
-              </Reveal>
-            ))}
-          </div>
+        <section className="pt-20">
+          <div className="px-5"><SectionTitle>{t.schedule}</SectionTitle></div>
+          <EventCards inv={inv} theme={theme} />
         </section>
       )}
 
       {/* countdown */}
       <section className="px-5 pt-20">
-        {inv.scratchReveal && <Reveal className="mb-6"><ScratchDate onReveal={onFireworks} /></Reveal>}
+        {reveal === 'scratch' && <Reveal className="mb-6"><ScratchDate onReveal={() => { celebrate(); onFireworks(); }} /></Reveal>}
+        {reveal === 'scroll' && <Reveal className="mb-10"><SaveTheDateScroll inv={inv} theme={theme} onReveal={() => { celebrate(); onFireworks(); }} /></Reveal>}
         <Reveal><Countdown /></Reveal>
       </section>
 
@@ -536,11 +529,11 @@ function Main({ onReplay, onFireworks }: { onReplay: () => void; onFireworks: ()
             <div className="p-5 text-center">
               <p className="font-display text-lg tracking-wider" style={{ color: theme.gold2 }}>{inv.venueName}</p>
               {inv.venueAddress && <p className="mt-1 font-serif text-base opacity-85">{inv.venueAddress}</p>}
+              <VenueActions inv={inv} theme={theme} label={t.location} />
             </div>
           </div>
         </Reveal>
-        <div className="mt-6 grid grid-cols-3 gap-3">
-          <ActionBtn icon={<MapPin className="h-5 w-5" />} label={t.location} href={mapsLink(inv)} />
+        <div className="mt-6 grid grid-cols-2 gap-3">
           <ActionBtn icon={<CalendarPlus className="h-5 w-5" />} label={t.save} onClick={() => setCalOpen(true)} />
           <ActionBtn icon={<Heart className="h-5 w-5" />} label={t.wishes} href={waLink(wishText(inv, guest), inv.hostPhone)} />
         </div>
@@ -762,11 +755,13 @@ function Gallery() {
   const [i, setI] = useState(0);
   const [zoom, setZoom] = useState<string | null>(null);
   const n = inv.gallery.length;
+  const [hold, setHold] = useState(0); // restart the timer after a swipe
   useEffect(() => {
     if (n < 2) return;
-    const id = setInterval(() => setI((x) => (x + 1) % n), 3500);
+    const id = setInterval(() => setI((x) => (x + 1) % n), 3800);
     return () => clearInterval(id);
-  }, [n]);
+  }, [n, hold]);
+  const step = (d: number) => { setI((x) => (x + d + n) % n); setHold((h) => h + 1); };
   return (
     <div className="px-5">
       <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] border-2 shadow-2xl" style={{ borderColor: theme.gold }}>
@@ -776,18 +771,27 @@ function Gallery() {
             src={inv.gallery[i]}
             alt=""
             onClick={() => setZoom(inv.gallery[i])}
-            className="absolute inset-0 h-full w-full cursor-zoom-in object-cover"
+            className="absolute inset-0 h-full w-full cursor-zoom-in touch-pan-y object-cover"
+            drag={n > 1 ? 'x' : false}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.6}
+            onDragEnd={(_, info) => { if (info.offset.x < -50) step(1); else if (info.offset.x > 50) step(-1); }}
             initial={{ opacity: 0, scale: 1.12 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 1.4 }}
           />
         </AnimatePresence>
+        {n > 1 && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
+            {inv.gallery.map((_, k) => <span key={k} className="h-1.5 rounded-full bg-white shadow transition-all" style={{ width: k === i ? 18 : 6, opacity: k === i ? 1 : 0.55 }} />)}
+          </div>
+        )}
       </div>
       {n > 1 && (
         <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
           {inv.gallery.map((g, k) => (
-            <button type="button" key={k} onClick={() => setI(k)} className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 transition" style={{ borderColor: k === i ? theme.gold2 : 'transparent', opacity: k === i ? 1 : 0.6 }}>
+            <button type="button" key={k} onClick={() => { setI(k); setHold((h) => h + 1); }} className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 transition" style={{ borderColor: k === i ? theme.gold2 : 'transparent', opacity: k === i ? 1 : 0.6 }}>
               <img src={g} alt="" className="h-full w-full object-cover" />
             </button>
           ))}
