@@ -6,14 +6,15 @@ import { getState, newInvitation, saveInvitation, useStore } from '../lib/store'
 import { go } from '../lib/router';
 import { compressImage, LINK_PORTRAIT } from '../lib/media';
 import { BLESSINGS, studioMessages } from '../lib/messages';
-import { encodeInvite, fitPublic, kb, linkSlug, toPublic, uid, WA_LIMIT } from '../lib/util';
+import { cleanPhone, encodeInvite, fitPublic, kb, linkSlug, toPublic, uid, WA_LIMIT } from '../lib/util';
+import { INFO_PRESETS } from '../guest/Extras';
 import { hostingReady, uploadPhoto } from '../lib/hosting';
 import type { Settings } from '../types';
 import { Experience } from '../guest/Experience';
 import { Btn, Card, cx, Field, PageHeader, PhoneFrame, toast, Toggle } from './ui';
 import { MusicPicker } from './MusicPicker';
 
-const TABS = ['Occasion', 'People', 'Date & Venue', 'Message', 'Story & Family', 'Music & Effects', 'Client'] as const;
+const TABS = ['Occasion', 'People', 'Date & Venue', 'Message', 'Story & Family', 'Guest Info', 'Music & Effects', 'Client'] as const;
 type Tab = (typeof TABS)[number];
 
 export function Editor({ id, newType }: { id?: string; newType?: EventType }) {
@@ -41,6 +42,11 @@ export function Editor({ id, newType }: { id?: string; newType?: EventType }) {
     }, 700);
     return () => clearTimeout(t);
   }, [inv]);
+
+  useEffect(() => {
+    // keep the active step visible in the tab strip (e.g. after jumping from the checklist)
+    document.querySelector('[data-active="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [tab]);
 
   const up = (patch: Partial<Invitation>) => setInv((x) => ({ ...x, ...patch }));
   const upA = (p: Partial<Person>) => setInv((x) => ({ ...x, hostA: { ...x.hostA, ...p } }));
@@ -119,9 +125,10 @@ export function Editor({ id, newType }: { id?: string; newType?: EventType }) {
 
       <div className="grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
+          <Readiness inv={inv} onGo={setTab} />
           <div className="no-scrollbar -mx-4 mb-5 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             {TABS.map((t, i) => (
-              <button key={t} type="button" onClick={() => setTab(t)} className={cx('flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition', tab === t ? 'bg-wine-800 text-white shadow' : 'bg-white text-stone-600 ring-1 ring-stone-200 hover:ring-brand-400')}>
+              <button key={t} type="button" data-active={tab === t || undefined} onClick={() => setTab(t)} className={cx('flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition', tab === t ? 'bg-wine-800 text-white shadow' : 'bg-white text-stone-600 ring-1 ring-stone-200 hover:ring-brand-400')}>
                 <span className={cx('flex h-5 w-5 items-center justify-center rounded-full text-[10px]', tab === t ? 'bg-white/20' : 'bg-stone-100')}>{i + 1}</span>{t}
               </button>
             ))}
@@ -301,6 +308,8 @@ export function Editor({ id, newType }: { id?: string; newType?: EventType }) {
             )}
 
             {tab === 'Story & Family' && <StoryFamilyTab inv={inv} up={up} />}
+
+            {tab === 'Guest Info' && <GuestInfoTab inv={inv} up={up} />}
 
             {tab === 'Client' && (
               <div className="space-y-5">
@@ -546,6 +555,116 @@ function StoryFamilyTab({ inv, up }: { inv: Invitation; up: (p: Partial<Invitati
         <Field label="Link name (for short links)" hint={`Guests get …/invitecraft/#/v/${linkSlug(inv)} — letters, numbers and dashes.`}>
           <input className="input" value={inv.slug || ''} onChange={(e) => up({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-') })} placeholder={linkSlug({ ...inv, slug: '' })} />
         </Field>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- readiness checklist ---------------- */
+
+function Readiness({ inv, onGo }: { inv: Invitation; onGo: (t: Tab) => void }) {
+  const ev = EVENTS[inv.type];
+  const checks: { ok: boolean; label: string; tab: Tab; must?: boolean }[] = [
+    { ok: !!inv.hostA.name.trim() && (!ev.twoHosts || !!inv.hostB?.name?.trim()), label: 'Names', tab: 'People', must: true },
+    { ok: !!inv.date, label: 'Date', tab: 'Date & Venue', must: true },
+    { ok: !!inv.time, label: 'Time', tab: 'Date & Venue', must: true },
+    { ok: !!inv.venueName.trim(), label: 'Venue', tab: 'Date & Venue', must: true },
+    { ok: /^https?:\/\//.test(inv.mapUrl || ''), label: 'Exact map pin', tab: 'Date & Venue' },
+    { ok: cleanPhone(inv.hostPhone).length >= 12, label: 'WhatsApp number', tab: 'Music & Effects', must: true },
+    { ok: !!inv.message.trim(), label: 'Message', tab: 'Message' },
+    { ok: !!inv.hostA.photo, label: 'Photo', tab: 'People' },
+    { ok: inv.events.length > 0, label: 'Schedule', tab: 'Date & Venue' },
+    { ok: inv.gallery.length > 0, label: 'Gallery', tab: 'Music & Effects' },
+    { ok: (inv.contacts || []).some((c) => c.name.trim() && c.phone.trim()), label: 'Contact person', tab: 'Guest Info' },
+    { ok: inv.music !== 'none', label: 'Music', tab: 'Music & Effects' },
+  ];
+  const done = checks.filter((c) => c.ok).length;
+  const pct = Math.round((done / checks.length) * 100);
+  const missing = checks.filter((c) => !c.ok);
+  const blocking = missing.some((c) => c.must);
+  return (
+    <div className="mb-4 rounded-2xl bg-white p-3 ring-1 ring-stone-200">
+      <div className="flex items-center gap-3">
+        <span className={cx('text-xs font-semibold', pct === 100 ? 'text-emerald-600' : blocking ? 'text-amber-600' : 'text-wine-800')}>
+          {pct === 100 ? '✨ Premium & ready to send' : blocking ? 'Needs details' : 'Ready — add extras for premium'}
+        </span>
+        <div className="h-2 flex-1 overflow-hidden rounded-full bg-stone-100">
+          <div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-400 transition-all duration-500" style={{ width: `${pct}%` }} />
+        </div>
+        <span className="text-xs font-semibold text-stone-600">{pct}%</span>
+      </div>
+      {missing.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {missing.map((c) => (
+            <button key={c.label} type="button" onClick={() => onGo(c.tab)} className={cx('rounded-full px-2.5 py-1 text-[11px] font-medium', c.must ? 'bg-amber-50 text-amber-800 ring-1 ring-amber-200' : 'bg-stone-50 text-stone-600 ring-1 ring-stone-200 hover:ring-brand-400')}>
+              + {c.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- guest info: live stream, contacts, good to know ---------------- */
+
+function GuestInfoTab({ inv, up }: { inv: Invitation; up: (p: Partial<Invitation>) => void }) {
+  const contacts = inv.contacts || [];
+  const info = inv.info || [];
+  const setC = (i: number, p: Partial<NonNullable<Invitation['contacts']>[number]>) => up({ contacts: contacts.map((x, k) => (k === i ? { ...x, ...p } : x)) });
+  const setI = (i: number, p: Partial<NonNullable<Invitation['info']>[number]>) => up({ info: info.map((x, k) => (k === i ? { ...x, ...p } : x)) });
+  const unused = INFO_PRESETS.filter((p) => !info.some((n) => n.title === p.title));
+
+  return (
+    <div className="space-y-8">
+      <Field label="Live stream link (optional)" hint="YouTube Live, Zoom or Google Meet — relatives abroad can watch. On the day it glows ● LIVE NOW.">
+        <input className="input" inputMode="url" value={inv.liveUrl || ''} onChange={(e) => up({ liveUrl: e.target.value.trim() })} placeholder="https://youtube.com/live/…" />
+      </Field>
+
+      <div className="border-t border-stone-100 pt-6">
+        <div className="mb-2 flex items-center justify-between">
+          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Contact persons</p>
+          <Btn size="sm" onClick={() => up({ contacts: [...contacts, { id: uid(), name: '', role: '', phone: '' }] })}><Plus className="h-3.5 w-3.5" /> Add contact</Btn>
+        </div>
+        <p className="mb-2 text-xs text-stone-400">Guests get one-tap Call and WhatsApp buttons — perfect for directions or travel help.</p>
+        <div className="space-y-2">
+          {contacts.map((c, i) => (
+            <div key={c.id} className="grid gap-2 rounded-xl border border-stone-200 p-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+              <input className="input" value={c.name} onChange={(e) => setC(i, { name: e.target.value })} placeholder="Name (e.g. Ravi)" />
+              <input className="input" value={c.role || ''} onChange={(e) => setC(i, { role: e.target.value })} placeholder="Role (e.g. Bride’s brother)" />
+              <input className="input" inputMode="tel" value={c.phone} onChange={(e) => setC(i, { phone: e.target.value })} placeholder="98765 43210" />
+              <Btn variant="ghost" onClick={() => up({ contacts: contacts.filter((_, k) => k !== i) })} aria-label="Remove"><Trash2 className="h-4 w-4 text-red-500" /></Btn>
+            </div>
+          ))}
+          {contacts.length === 0 && <p className="rounded-xl border border-dashed border-stone-200 p-4 text-center text-sm text-stone-400">Optional — add 1–3 people guests can call.</p>}
+        </div>
+      </div>
+
+      <div className="border-t border-stone-100 pt-6">
+        <div className="mb-2 flex items-center justify-between">
+          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Good to know</p>
+          <Btn size="sm" onClick={() => up({ info: [...info, { id: uid(), icon: '✨', title: '', text: '' }] })}><Plus className="h-3.5 w-3.5" /> Add note</Btn>
+        </div>
+        <p className="mb-2 text-xs text-stone-400">Tap a suggestion to add it, then edit the text.</p>
+        {unused.length > 0 && (
+          <div className="mb-3 flex flex-wrap gap-1.5">
+            {unused.map((p) => (
+              <button key={p.title} type="button" onClick={() => up({ info: [...info, { id: uid(), ...p }] })} className="rounded-full bg-brand-50 px-3 py-1 text-xs text-brand-600 hover:bg-brand-100">+ {p.icon} {p.title}</button>
+            ))}
+          </div>
+        )}
+        <div className="space-y-2">
+          {info.map((n, i) => (
+            <div key={n.id} className="space-y-2 rounded-xl border border-stone-200 p-3">
+              <div className="flex gap-2">
+                <input className="input !w-16 text-center" value={n.icon} onChange={(e) => setI(i, { icon: e.target.value })} aria-label="Icon" />
+                <input className="input" value={n.title} onChange={(e) => setI(i, { title: e.target.value })} placeholder="Title" />
+                <Btn variant="ghost" onClick={() => up({ info: info.filter((_, k) => k !== i) })} aria-label="Remove"><Trash2 className="h-4 w-4 text-red-500" /></Btn>
+              </div>
+              <textarea className="input" rows={2} value={n.text} onChange={(e) => setI(i, { text: e.target.value })} placeholder="Details for guests" />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

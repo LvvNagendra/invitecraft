@@ -11,7 +11,7 @@ import { MusicPlayer } from '../lib/music';
 import { Particles, type ParticlesHandle } from '../components/Particles';
 import { Avatar, Corner, Divider, GoldText, Mandala } from '../components/Ornaments';
 import { BookCover, Envelope } from './Envelope';
-import { EventCards, SaveTheDateScroll, ScrollProgress, Toran, TORAN_TYPES, VenueActions } from './Extras';
+import { Contacts, EventCards, GoodToKnow, isLiveNow, LiveStream, SaveTheDateScroll, ScrollProgress, ShareInvite, Toran, TORAN_TYPES, VenueActions } from './Extras';
 
 type Stage = 'envelope' | 'intro' | 'main';
 
@@ -470,6 +470,13 @@ function Main({ onReplay, onFireworks }: { onReplay: () => void; onFireworks: ()
         <Reveal><Countdown /></Reveal>
       </section>
 
+      {/* live stream */}
+      {inv.liveUrl && (
+        <section className="px-5 pt-10">
+          <Reveal><LiveStream inv={inv} theme={theme} /></Reveal>
+        </section>
+      )}
+
       {/* gallery */}
       {inv.gallery?.length > 0 && (
         <section className="pt-20">
@@ -545,6 +552,22 @@ function Main({ onReplay, onFireworks }: { onReplay: () => void; onFireworks: ()
         )}
       </section>
 
+      {/* good to know */}
+      {inv.info?.some((n) => n.title.trim() || n.text.trim()) && (
+        <section className="px-5 pt-20">
+          <SectionTitle>{inv.lang === 'te' ? 'ముఖ్య సమాచారం' : inv.lang === 'hi' ? 'ज़रूरी जानकारी' : 'Good to Know'}</SectionTitle>
+          <GoodToKnow inv={inv} theme={theme} />
+        </section>
+      )}
+
+      {/* contact persons */}
+      {inv.contacts?.some((c) => c.name.trim() && c.phone.trim()) && (
+        <section className="px-5 pt-20">
+          <SectionTitle>{inv.lang === 'te' ? 'సంప్రదించండి' : inv.lang === 'hi' ? 'संपर्क करें' : 'For Any Help'}</SectionTitle>
+          <Reveal><Contacts inv={inv} theme={theme} /></Reveal>
+        </section>
+      )}
+
       {/* RSVP */}
       {inv.rsvpEnabled && (
         <section className="px-5 pt-20">
@@ -566,6 +589,7 @@ function Main({ onReplay, onFireworks }: { onReplay: () => void; onFireworks: ()
           <p className="mx-auto mt-4 max-w-xs font-serif text-lg italic opacity-90">{t.thanksMsg}</p>
           <Divider color={theme.gold} className="mx-auto mt-6 h-6 w-56" />
           {inv.invitedBy && <p className="mt-4 whitespace-pre-line font-serif text-lg" style={{ color: theme.gold2 }}>{inv.invitedBy}</p>}
+          <ShareInvite inv={inv} theme={theme} />
           <button type="button" onClick={onReplay} className="mx-auto mt-10 flex items-center gap-2 rounded-full border px-5 py-2 text-xs tracking-widest opacity-80" style={{ borderColor: `${theme.gold}88` }}>
             <RotateCcw className="h-3.5 w-3.5" /> {t.replay}
           </button>
@@ -576,6 +600,7 @@ function Main({ onReplay, onFireworks }: { onReplay: () => void; onFireworks: ()
       {/* sticky dock */}
       <div className="pointer-events-none sticky bottom-3 z-30 flex justify-center px-4">
         <div className="pointer-events-auto flex items-center gap-1 rounded-full border p-1.5 shadow-2xl backdrop-blur-xl" style={{ borderColor: `${theme.gold}66`, background: `${theme.bg1}cc` }}>
+          {isLiveNow(inv) && <a href={inv.liveUrl} target="_blank" rel="noreferrer" className="flex h-11 animate-pulse items-center gap-1 rounded-full bg-red-600 px-3 text-[11px] font-bold text-white" aria-label="Watch live">● LIVE</a>}
           <DockBtn href={mapsLink(inv)} label={t.location}><MapPin className="h-4 w-4" /></DockBtn>
           <DockBtn onClick={() => setCalOpen(true)} label={t.save}><CalendarPlus className="h-4 w-4" /></DockBtn>
           {inv.rsvpEnabled && <DockBtn onClick={() => document.getElementById('rsvp')?.scrollIntoView({ behavior: 'smooth' })} label="RSVP"><Send className="h-4 w-4" /></DockBtn>}

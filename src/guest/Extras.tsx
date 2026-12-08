@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion';
-import { CalendarHeart, Check, Clock, Copy, MapPin, Navigation, Shirt } from 'lucide-react';
+import { CalendarHeart, Check, Clock, Copy, MapPin, MessageCircle, Navigation, Phone, Radio, Share2, Shirt } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import type { EventItem, EventType, Lang, PublicInvitation } from '../types';
 import { isLight, type Theme } from '../lib/themes';
-import { copyText, eventDate, fmtDate, fmtTime, mapsLink } from '../lib/util';
+import { cleanPhone, copyText, displayNames, eventDate, fmtDate, fmtTime, mapsLink, waLink } from '../lib/util';
+import { EVENTS } from '../lib/themes';
 
 /* ====================================================================== */
 /* Marigold & mango-leaf toran swaying at the top of the invitation       */
@@ -313,5 +314,149 @@ export function VenueActions({ inv, theme, label }: { inv: PublicInvitation; the
         </button>
       )}
     </div>
+  );
+}
+
+/* ====================================================================== */
+/* Live stream — for relatives who cannot travel                          */
+/* ====================================================================== */
+
+const LIVE = {
+  en: { title: 'Watch Live', soon: 'Can’t make it in person? Join us online', now: 'LIVE NOW', btn: 'Watch the ceremony live', later: 'The live link opens on the day' },
+  te: { title: 'ప్రత్యక్ష ప్రసారం', soon: 'రాలేకపోతున్నారా? ఆన్‌లైన్‌లో వీక్షించండి', now: 'ప్రత్యక్షం', btn: 'ప్రత్యక్ష ప్రసారం చూడండి', later: 'శుభదినాన లింక్ తెరుచుకుంటుంది' },
+  hi: { title: 'लाइव देखें', soon: 'नहीं आ पा रहे? ऑनलाइन जुड़ें', now: 'लाइव', btn: 'समारोह लाइव देखें', later: 'लिंक शुभ दिन पर खुलेगा' },
+};
+
+/** True from 3 hours before the main event until the end of that day. */
+export function isLiveNow(inv: PublicInvitation) {
+  if (!inv.liveUrl || !inv.date) return false;
+  const start = eventDate(inv.date, inv.time || '00:00').getTime() - 3 * 3600000;
+  const end = eventDate(inv.date, '23:59').getTime() + 6 * 3600000;
+  const now = Date.now();
+  return now >= start && now <= end;
+}
+
+export function LiveStream({ inv, theme }: { inv: PublicInvitation; theme: Theme }) {
+  const L = LIVE[inv.lang] || LIVE.en;
+  const live = isLiveNow(inv);
+  return (
+    <div className="relative overflow-hidden rounded-[28px] border p-6 text-center" style={{ borderColor: `${theme.gold}77`, background: 'var(--glass)' }}>
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full" style={{ background: live ? '#dc2626' : `linear-gradient(135deg, ${theme.gold}, ${theme.gold2})`, color: live ? '#fff' : theme.onGold || theme.bg1 }}>
+        <Radio className={`h-6 w-6 ${live ? 'animate-pulse' : ''}`} />
+      </div>
+      {live && <span className="mt-3 inline-block animate-pulse rounded-full bg-red-600 px-3 py-1 text-[11px] font-bold tracking-widest text-white">● {L.now}</span>}
+      <p className="mt-3 font-display text-base tracking-wider" style={{ color: theme.gold2 }}>{L.title}</p>
+      <p className="mt-1 font-serif text-[15px] italic opacity-85">{L.soon}</p>
+      <a
+        href={inv.liveUrl}
+        target="_blank"
+        rel="noreferrer"
+        className={`mt-4 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold shadow-lg active:scale-95 ${live ? 'glow-pulse' : ''}`}
+        style={live ? { background: '#dc2626', color: '#fff' } : { background: `linear-gradient(135deg, ${theme.gold}, ${theme.gold2})`, color: theme.onGold || theme.bg1 }}
+      >
+        <Radio className="h-4 w-4" /> {L.btn}
+      </a>
+      {!live && <p className="mt-2 text-[11px] opacity-60">{fmtDate(inv.date, inv.lang, { day: 'numeric', month: 'long' })}{inv.time ? ` · ${fmtTime(inv.time, inv.lang)}` : ''}</p>}
+    </div>
+  );
+}
+
+/* ====================================================================== */
+/* Contact persons — one tap to call or WhatsApp                          */
+/* ====================================================================== */
+
+export function Contacts({ inv, theme }: { inv: PublicInvitation; theme: Theme }) {
+  const list = (inv.contacts || []).filter((c) => c.name.trim() && cleanPhone(c.phone).length >= 10);
+  if (!list.length) return null;
+  return (
+    <div className="space-y-3">
+      {list.map((c) => (
+        <div key={c.id} className="flex items-center gap-3 rounded-2xl border p-3" style={{ borderColor: `${theme.gold}55`, background: 'var(--glass)' }}>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-display text-lg" style={{ background: `linear-gradient(135deg, ${theme.gold}, ${theme.gold2})`, color: theme.onGold || theme.bg1 }}>
+            {c.name.trim().charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0 flex-1 text-left">
+            <p className="truncate font-serif text-lg leading-tight">{c.name}</p>
+            {c.role && <p className="truncate text-xs opacity-70">{c.role}</p>}
+          </div>
+          <a href={`tel:+${cleanPhone(c.phone)}`} aria-label={`Call ${c.name}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border active:scale-95" style={{ borderColor: `${theme.gold}99`, color: theme.gold2 }}>
+            <Phone className="h-4 w-4" />
+          </a>
+          <a href={waLink(`🙏 Namaste ${c.name}, `, c.phone)} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${c.name}`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white active:scale-95" style={{ background: '#25D366' }}>
+            <MessageCircle className="h-4 w-4" />
+          </a>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ====================================================================== */
+/* Good to know — parking, stay, travel, food …                           */
+/* ====================================================================== */
+
+export const INFO_PRESETS: { icon: string; title: string; text: string }[] = [
+  { icon: '🚗', title: 'Parking', text: 'Free parking is available at the venue.' },
+  { icon: '🏨', title: 'Stay', text: 'Rooms are arranged for outstation guests — please let us know your travel plans.' },
+  { icon: '🚆', title: 'Travel', text: 'The venue is 15 minutes from the railway station. Pick-up can be arranged.' },
+  { icon: '🍽️', title: 'Food', text: 'Traditional vegetarian lunch will be served after the ceremony.' },
+  { icon: '👶', title: 'Kids', text: 'Little ones are most welcome!' },
+  { icon: '🎁', title: 'Gifts', text: 'Your blessings are the only gift we need.' },
+  { icon: '☔', title: 'Weather', text: 'It may rain in the evening — please carry an umbrella.' },
+  { icon: '📸', title: 'Photos', text: 'Share your photos with us using our hashtag.' },
+];
+
+export function GoodToKnow({ inv, theme }: { inv: PublicInvitation; theme: Theme }) {
+  const list = (inv.info || []).filter((n) => n.title.trim() || n.text.trim());
+  if (!list.length) return null;
+  return (
+    <div className={`grid gap-3 ${list.length > 1 ? 'grid-cols-2' : ''}`}>
+      {list.map((n, i) => (
+        <motion.div
+          key={n.id}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.6, delay: (i % 2) * 0.08 }}
+          className={`rounded-2xl border p-4 text-center ${list.length % 2 === 1 && i === list.length - 1 && list.length > 1 ? 'col-span-2' : ''}`}
+          style={{ borderColor: `${theme.gold}55`, background: 'var(--glass)' }}
+        >
+          <span className="text-3xl">{n.icon || '✨'}</span>
+          <p className="mt-1 font-display text-sm tracking-wider" style={{ color: theme.gold2 }}>{n.title}</p>
+          <p className="mt-1 font-serif text-[15px] leading-snug opacity-90">{n.text}</p>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+/* ====================================================================== */
+/* Share with family — guests forward the invitation                      */
+/* ====================================================================== */
+
+export function ShareInvite({ inv, theme }: { inv: PublicInvitation; theme: Theme }) {
+  const [done, setDone] = useState(false);
+  const ev = EVENTS[inv.type];
+  const label = inv.lang === 'te' ? 'కుటుంబంతో పంచుకోండి' : inv.lang === 'hi' ? 'परिवार के साथ साझा करें' : 'Share with family';
+  const share = async () => {
+    // never forward a personalised greeting: drop ?to=Name from the link
+    const url = location.href.replace(/([?&])to=[^&#]*&?/, '$1').replace(/[?&]$/, '');
+    const text = `💌 ${displayNames(inv)} — ${ev.title.en}\n${fmtDate(inv.date, 'en', { day: 'numeric', month: 'long', year: 'numeric' })}${inv.venueName ? ` · ${inv.venueName}` : ''}\n\nOpen the invitation:`;
+    const nav = navigator as any;
+    if (nav.share) {
+      try { await nav.share({ title: document.title, text, url }); return; } catch { return; }
+    }
+    window.open(waLink(`${text}\n${url}`), '_blank');
+    setDone(true);
+  };
+  return (
+    <button
+      type="button"
+      onClick={share}
+      className="mx-auto mt-6 flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-medium active:scale-95"
+      style={{ borderColor: `${theme.gold}99`, color: theme.gold2 }}
+    >
+      {done ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />} {label}
+    </button>
   );
 }

@@ -39,6 +39,20 @@ export interface FamilyGroup {
   members: string; // one name per line
 }
 
+export interface Contact {
+  id: string;
+  name: string;
+  role?: string; // "Bride's uncle", "Transport"
+  phone: string;
+}
+
+export interface InfoNote {
+  id: string;
+  icon: string; // emoji
+  title: string; // "Parking"
+  text: string;
+}
+
 export interface Wish {
   id: string;
   name: string;
@@ -96,6 +110,9 @@ export interface Invitation {
   reveal?: 'scroll' | 'scratch' | 'none'; // Save-the-date reveal style
   opening?: 'envelope' | 'book'; // how the invitation opens
   slug?: string; // pretty short link: #/v/lilly-nagendra
+  liveUrl?: string; // live stream (YouTube Live / Zoom / Meet)
+  contacts?: Contact[]; // people guests can call
+  info?: InfoNote[]; // good-to-know tiles
 
   hostPhone: string; // WhatsApp number for RSVP and wishes
   dressCode?: string;

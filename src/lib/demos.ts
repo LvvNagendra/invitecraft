@@ -49,6 +49,17 @@ export function demos(): Demo[] {
         date: plusDays(26), time: '10:30', timeLabel: 'Muhurtham',
         venueName: 'Sri Convention Hall', venueAddress: 'Road No. 10, Banjara Hills, Hyderabad',
         hostPhone: '9876543210', dressCode: 'Traditional Indian attire', hashtag: '#PriyaWedsRahul',
+        liveUrl: 'https://www.youtube.com/live',
+        contacts: [
+          { id: 'c1', name: 'Ravi Kommineni', role: 'Bride’s brother · travel & stay', phone: '9876543210' },
+          { id: 'c2', name: 'Suresh Sharma', role: 'Groom’s father', phone: '9876543211' },
+        ],
+        info: [
+          { id: 'i1', icon: '🚗', title: 'Parking', text: 'Valet parking is available at the convention hall.' },
+          { id: 'i2', icon: '🏨', title: 'Stay', text: 'Rooms are booked at Hotel Daspalla for outstation guests.' },
+          { id: 'i3', icon: '🍽️', title: 'Food', text: 'Traditional Andhra lunch after the Muhurtham.' },
+          { id: 'i4', icon: '🎁', title: 'Gifts', text: 'Your blessings are the only gift we need.' },
+        ],
         gallery: ['demo/couple1.jpg', 'demo/couple2.jpg', 'demo/couple3.jpg'],
         events: [
           { id: 'e1', title: 'Haldi & Mehendi', date: plusDays(24), time: '16:00', venue: 'Bride’s Residence, Jubilee Hills', note: 'An afternoon of turmeric, henna and laughter', dress: 'Yellow & green' },
@@ -110,6 +121,11 @@ export function demos(): Demo[] {
         date: plusDays(33), time: '06:45', timeLabel: 'ముహూర్తం',
         venueName: 'Sri Nilayam', venueAddress: 'Plot 24, Kompally, Hyderabad',
         hostPhone: '9876543210',
+        contacts: [{ id: 'c1', name: 'రమేష్', role: 'దారి కోసం', phone: '9876543210' }],
+        info: [
+          { id: 'i1', icon: '🍽️', title: 'భోజనం', text: 'వ్రతం తర్వాత భోజన ఏర్పాట్లు ఉన్నాయి.' },
+          { id: 'i2', icon: '🚗', title: 'పార్కింగ్', text: 'ఇంటి ముందు పార్కింగ్ సౌకర్యం ఉంది.' },
+        ],
         events: [
           { id: 'h1', title: 'Ganapathi Pooja', date: plusDays(33), time: '06:00' },
           { id: 'h2', title: 'Satyanarayana Vratham', date: plusDays(33), time: '09:00' },
@@ -207,6 +223,12 @@ export function demos(): Demo[] {
         date: plusDays(19), time: '11:00', timeLabel: 'Muhurtham',
         venueName: 'Sri Sai Function Hall', venueAddress: 'Dilsukhnagar, Hyderabad',
         hostPhone: '9876543210', dressCode: 'Traditional', hashtag: '#HarikaHalfSaree',
+        contacts: [{ id: 'c1', name: 'Ravi Kumar', role: 'Father', phone: '9876543210' }],
+        info: [
+          { id: 'i1', icon: '👶', title: 'Kids', text: 'Little ones are most welcome — there’s a mehendi corner for girls!' },
+          { id: 'i2', icon: '🍽️', title: 'Lunch', text: 'Lunch will be served after the ceremony.' },
+          { id: 'i3', icon: '📸', title: 'Photos', text: 'Share your photos with #HarikaHalfSaree' },
+        ],
         events: [
           { id: 'hs1', title: 'Mangala Snanam', date: plusDays(19), time: '07:00', venue: 'Our residence' },
           { id: 'hs2', title: 'Pasupu Kumkuma', date: plusDays(19), time: '09:30', dress: 'Yellow' },
@@ -275,6 +297,12 @@ export function demos(): Demo[] {
         date: plusDays(30), time: '09:12', timeLabel: 'Muhurtham',
         venueName: 'Sringeri Sankara Mutt Hall', venueAddress: 'Nallakunta, Hyderabad',
         hostPhone: '9876543210', dressCode: 'Traditional (pancha / saree)',
+        liveUrl: 'https://www.youtube.com/live',
+        contacts: [{ id: 'c1', name: 'Venkata Sastry', role: 'Father of the Vatuvu', phone: '9876543210' }],
+        info: [
+          { id: 'i1', icon: '🍽️', title: 'Bhojanam', text: 'Traditional lunch served on banana leaf after Bhiksha.' },
+          { id: 'i2', icon: '🚗', title: 'Parking', text: 'Parking available inside the Mutt premises.' },
+        ],
         events: [
           { id: 'u1', title: 'Udakashanti', date: plusDays(29), time: '17:00' },
           { id: 'u2', title: 'Upanayanam', date: plusDays(30), time: '09:12', note: 'Yagnopaveetha dharana', dress: 'Traditional' },

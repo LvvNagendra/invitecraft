@@ -10,6 +10,8 @@ import { plusDays } from '../lib/demos';
 import { displayNames, downloadBlob, fmtDate, fmtTime, slug, uid, waLink } from '../lib/util';
 import { Experience } from '../guest/Experience';
 import { Btn, cx, Field, Toaster, toast } from '../admin/ui';
+
+const NL = String.fromCharCode(10);
 import { SONGS } from '../admin/MusicPicker';
 
 const STEPS = ['Occasion', 'Names', 'Date & Venue', 'Message', 'Photos', 'Send'] as const;
@@ -95,6 +97,8 @@ export function OrderForm({ profile }: { profile: BusinessProfile }) {
       `🎨 Theme: ${THEMES[inv.theme as ThemeId].name} · ${inv.lang === 'te' ? 'Telugu' : inv.lang === 'hi' ? 'Hindi' : 'English'}`,
       photoCount ? `📸 Portrait photos: ${photoCount} ${portraitsIn ? '(included below ✓)' : '(will send in this chat)'}` : '📸 Portrait photos: none',
       galleryCount ? `🖼️ Gallery photos: ${galleryCount} (sharing the details file in this chat)` : '',
+      inv.contacts?.[0]?.name ? `☎️ Contact for guests: ${inv.contacts[0].name} ${inv.contacts[0].phone}` : '',
+      inv.liveUrl ? `🔴 Live stream: ${inv.liveUrl}` : '',
       ownSong ? '🎶 Music: we will send our own song' : '',
       client.notes ? `📝 ${client.notes}` : '',
       '',
@@ -247,6 +251,12 @@ export function OrderForm({ profile }: { profile: BusinessProfile }) {
                   <Field label="Dress code (optional)"><input className="input" value={inv.dressCode || ''} onChange={(e) => up({ dressCode: e.target.value })} /></Field>
                   <Field label="Hashtag (optional)"><input className="input" value={inv.hashtag || ''} onChange={(e) => up({ hashtag: e.target.value })} /></Field>
                 </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Contact person for guests (optional)"><input className="input" value={inv.contacts?.[0]?.name || ''} onChange={(e) => up({ contacts: [{ id: 'c1', role: '', phone: inv.contacts?.[0]?.phone || '', name: e.target.value }] })} placeholder="e.g. Ravi (Bride’s brother)" /></Field>
+                  <Field label="Their phone"><input className="input" inputMode="tel" value={inv.contacts?.[0]?.phone || ''} onChange={(e) => up({ contacts: [{ id: 'c1', role: '', name: inv.contacts?.[0]?.name || '', phone: e.target.value }] })} placeholder="98765 43210" /></Field>
+                </div>
+                <Field label="Live stream link (optional)" hint="YouTube Live / Zoom — for relatives who can’t travel."><input className="input" inputMode="url" value={inv.liveUrl || ''} onChange={(e) => up({ liveUrl: e.target.value.trim() })} placeholder="https://youtube.com/live/…" /></Field>
+                <Field label="Anything guests should know? (optional)" hint="Parking, stay, food, travel… one per line."><textarea className="input" rows={3} value={(inv.info || []).map((n) => n.text).join(NL)} onChange={(e) => up({ info: e.target.value.split(NL).map((t, i) => ({ id: `i${i}`, icon: '✨', title: '', text: t })) })} placeholder={['Free parking at the venue', 'Lunch will be served after the ceremony'].join(NL)} /></Field>
               </>
             )}
 
