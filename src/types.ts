@@ -4,7 +4,11 @@ export type EventType =
   | 'birthday'
   | 'housewarming'
   | 'anniversary'
-  | 'naming';
+  | 'naming'
+  | 'halfsaree'
+  | 'dhoti'
+  | 'seemantham'
+  | 'upanayanam';
 
 export type Lang = 'en' | 'te' | 'hi';
 

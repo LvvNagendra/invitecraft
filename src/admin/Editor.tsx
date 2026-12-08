@@ -131,7 +131,7 @@ export function Editor({ id, newType }: { id?: string; newType?: EventType }) {
             {tab === 'Occasion' && (
               <div className="space-y-6">
                 <Field label="Occasion">
-                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                     {(Object.keys(EVENTS) as EventType[]).map((t) => (
                       <button key={t} type="button" onClick={() => setType(t)} className={cx('rounded-xl border p-3 text-center transition', inv.type === t ? 'border-brand-500 bg-brand-50 ring-2 ring-brand-400/30' : 'border-stone-200 hover:border-brand-400')}>
                         <span className="text-2xl">{EVENTS[t].emoji}</span>
@@ -169,7 +169,7 @@ export function Editor({ id, newType }: { id?: string; newType?: EventType }) {
 
             {tab === 'People' && (
               <div className="space-y-6">
-                <PersonEditor settings={settings} label={ev.hostALabel} p={inv.hostA} onChange={upA} parentsHint={inv.type === 'wedding' || inv.type === 'engagement' ? 'D/o Sri … & Smt. …' : inv.type === 'birthday' || inv.type === 'naming' ? 'Son/Daughter of …' : ''} />
+                <PersonEditor settings={settings} label={ev.hostALabel} p={inv.hostA} onChange={upA} parentsHint={inv.type === 'wedding' || inv.type === 'engagement' || inv.type === 'halfsaree' ? 'D/o Sri … & Smt. …' : inv.type === 'dhoti' || inv.type === 'upanayanam' ? 'S/o Sri … & Smt. …' : inv.type === 'seemantham' ? 'W/o Sri … · D/o Sri … & Smt. …' : inv.type === 'birthday' || inv.type === 'naming' ? 'Son/Daughter of …' : ''} />
                 {ev.twoHosts && <PersonEditor settings={settings} label={ev.hostBLabel!} p={inv.hostB || { name: '' }} onChange={upB} parentsHint="S/o Sri … & Smt. …" />}
                 {ev.ageLabel && (
                   <Field label={ev.ageLabel} hint={inv.type === 'birthday' ? 'e.g. "1st Birthday" or "Turning 60"' : 'e.g. "25 Years Together"'}>

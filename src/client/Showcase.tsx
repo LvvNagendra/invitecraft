@@ -3,7 +3,8 @@ import {
   CalendarHeart, Check, ChevronDown, Clock, Gift, Globe2, Heart, Image as ImageIcon, MapPin, MessageCircle, Music, QrCode, Send, Sparkles, Users,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { BusinessProfile, PublicInvitation } from '../types';
+import type { BusinessProfile, Invitation, PublicInvitation } from '../types';
+import { EVENTS, isLight, THEMES } from '../lib/themes';
 import { demos } from '../lib/demos';
 import { profileQuery } from '../lib/business';
 import { newInvitation } from '../lib/store';
@@ -72,7 +73,7 @@ export function Showcase({ profile }: { profile: BusinessProfile }) {
           </div>
           <div className="mx-auto w-full max-w-[300px]">
             <PhoneFrame><Experience data={wedding} embedded link={location.href} /></PhoneFrame>
-            <p className="mt-3 text-center text-xs text-white/60">👆 Tap the envelope — it’s live</p>
+            <p className="mt-3 text-center text-xs text-white/60">👆 Tap to open — it’s live</p>
           </div>
         </div>
       </section>
@@ -84,7 +85,11 @@ export function Showcase({ profile }: { profile: BusinessProfile }) {
           {demos().map((d) => (
             <a key={d.key} href={`#/demo/${d.key}${q}`} className="group overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-stone-200 transition hover:-translate-y-1 hover:shadow-xl">
               <div className="relative aspect-[4/5] overflow-hidden">
-                <img src={d.cover} alt={d.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" />
+                {d.cover ? (
+                  <img src={d.cover} alt={d.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" />
+                ) : (
+                  <DemoCover inv={d.inv} />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent" />
                 <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-wine-900 sm:bottom-3 sm:left-3 sm:text-xs">▶ Open demo</span>
               </div>
@@ -214,6 +219,20 @@ export function DemoView({ demoKey, profile }: { demoKey: string; profile: Busin
       <div className="relative min-h-0 flex-1" style={{ transform: 'translateZ(0)' }}>
         <Experience key={demoKey} data={data} embedded backdrop link={location.href} />
       </div>
+    </div>
+  );
+}
+
+/** Themed cover for demos without a photo: theme colours, mandala and the occasion emoji. */
+function DemoCover({ inv }: { inv: Partial<Invitation> }) {
+  const th = THEMES[inv.theme || 'royal'];
+  const ev = EVENTS[inv.type || 'wedding'];
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center p-3 text-center transition duration-700 group-hover:scale-105" style={{ background: `radial-gradient(ellipse at 50% 35%, ${th.bg2}, ${th.bg1})`, color: isLight(th) ? th.cardInk : th.ink }}>
+      <Mandala color={th.gold} className="spin-slow pointer-events-none absolute left-1/2 top-[42%] w-[150%] -translate-x-1/2 -translate-y-1/2 opacity-20" />
+      <span className="relative text-5xl drop-shadow-lg sm:text-6xl">{ev.emoji}</span>
+      <span className="relative mt-3 font-script text-3xl leading-tight sm:text-4xl" style={{ color: isLight(th) ? th.accent : th.gold2 }}>{inv.hostA?.name}</span>
+      <span className="relative mt-1 font-display text-[10px] uppercase tracking-[0.25em] opacity-80">{ev.title.en}</span>
     </div>
   );
 }

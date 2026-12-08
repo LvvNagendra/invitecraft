@@ -9,7 +9,7 @@ import { copyText, eventDate, fmtDate, fmtTime, mapsLink } from '../lib/util';
 /* Marigold & mango-leaf toran swaying at the top of the invitation       */
 /* ====================================================================== */
 
-export const TORAN_TYPES: EventType[] = ['wedding', 'engagement', 'housewarming', 'naming'];
+export const TORAN_TYPES: EventType[] = ['wedding', 'engagement', 'housewarming', 'naming', 'halfsaree', 'dhoti', 'seemantham', 'upanayanam'];
 
 export function Toran() {
   const id = useId().replace(/:/g, '');
@@ -144,6 +144,11 @@ export function SaveTheDateScroll({ inv, theme, onReveal }: { inv: PublicInvitat
 /* ====================================================================== */
 
 const LOOKS: [RegExp, string, string][] = [
+  [/half ?saree|langa|\b(v?oni|onila)\b|ఓణీ/i, '🥻', 'linear-gradient(160deg,#ffd9ec,#e97fb0)'],
+  [/dhoti|pancha|పంచె/i, '🧣', 'linear-gradient(160deg,#fff1c9,#d4a437)'],
+  [/seemant|srimant|baby ?shower|godh|valaikappu|సీమంత/i, '🤰', 'linear-gradient(160deg,#e3f6ee,#9fd8bf)'],
+  [/gajulu|bangle|choodi/i, '💛', 'linear-gradient(160deg,#fff0c2,#f2c14e)'],
+  [/upanayan|janeu|thread|brahmopadesam|bhiksha|udakashanti|ఉపనయన/i, '🔱', 'linear-gradient(160deg,#ffe0b3,#e8590c)'],
   [/haldi|pasupu|mangala ?snanam/i, '🌼', 'linear-gradient(160deg,#fff3b0,#f7c948)'],
   [/mehe?n?di|gorintaku/i, '🌿', 'linear-gradient(160deg,#d9f2c4,#7fb85e)'],
   [/sangeet|music|dj|dance/i, '🎶', 'linear-gradient(160deg,#e9dcff,#a98bdf)'],

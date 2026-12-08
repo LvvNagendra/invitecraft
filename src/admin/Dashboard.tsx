@@ -54,7 +54,7 @@ export function Dashboard() {
       {/* quick create */}
       <div>
         <h2 className="mb-3 font-display text-lg font-semibold text-wine-900">Start from an occasion</h2>
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
           {(Object.keys(EVENTS) as EventType[]).map((t) => (
             <button key={t} type="button" onClick={() => go(`/create/${t}`)} className="group rounded-2xl border border-stone-200 bg-white p-4 text-center transition hover:-translate-y-0.5 hover:border-brand-400 hover:shadow-lg">
               <span className="text-3xl transition group-hover:scale-110 inline-block">{EVENTS[t].emoji}</span>
