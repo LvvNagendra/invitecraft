@@ -14,7 +14,7 @@ export class MusicPlayer {
   private droneNodes: OscillatorNode[] = [];
   playing = false;
 
-  constructor(private mode: 'melody' | 'love' | 'piano' | 'festive' | 'custom' | 'none', private url?: string) {}
+  constructor(private mode: 'melody' | 'love' | 'piano' | 'festive' | 'birthday' | 'lullaby' | 'custom' | 'none', private url?: string) {}
 
   start() {
     if (this.mode === 'none' || this.playing) return;
@@ -61,11 +61,14 @@ export class MusicPlayer {
     setTimeout(() => this.ctx?.close().catch(() => {}), 1600);
   }
 
+  private fadeId = 0;
   private fadeAudio(target: number, done?: () => void) {
     const a = this.audio!;
     const startV = a.volume;
     const t0 = performance.now();
+    const id = ++this.fadeId; // a newer fade cancels this one (quick off → on taps)
     const tick = () => {
+      if (id !== this.fadeId) return;
       const k = Math.min(1, (performance.now() - t0) / 1200);
       a.volume = startV + (target - startV) * k;
       if (k < 1) requestAnimationFrame(tick);
@@ -98,7 +101,8 @@ export class MusicPlayer {
 
     // tanpura drone: Sa - Pa - Sa
     const base = 146.83; // D3
-    [base / 2, base * 0.75, base].forEach((f, i) => {
+    // (no tanpura under the birthday music box)
+    (this.mode === 'birthday' ? [] : [base / 2, base * 0.75, base]).forEach((f, i) => {
       const o = ctx.createOscillator();
       o.type = 'sine';
       o.frequency.value = f;
@@ -135,6 +139,8 @@ export class MusicPlayer {
     if (this.mode === 'love') return this.scheduleLove();
     if (this.mode === 'piano') return this.schedulePiano();
     if (this.mode === 'festive') return this.scheduleFestive();
+    if (this.mode === 'birthday') return this.scheduleTune(this.birthdayTune, 0.46, 293.66, 0.17);
+    if (this.mode === 'lullaby') return this.scheduleTune(this.lullabyTune, 0.62, 293.66, 0.14);
     const ctx = this.ctx!;
     const beat = 0.42;
     while (this.nextTime < ctx.currentTime + 0.6) {
@@ -356,5 +362,55 @@ export class MusicPlayer {
     o.connect(g).connect(this.master!);
     o.start(t);
     o.stop(t + 0.3);
+  }
+
+  /* ---------- music-box tunes: [semitone from the tonic (-99 = rest), beats, bass root or null] ---------- */
+  // "Happy Birthday to You" — traditional melody, public domain
+  private birthdayTune: [number, number, number | null][] = [
+    [-5, 0.75, null], [-5, 0.25, null], [-3, 1, 0], [-5, 1, null], [0, 1, null], [-1, 2, -5], [-99, 1, null],
+    [-5, 0.75, null], [-5, 0.25, null], [-3, 1, -5], [-5, 1, null], [2, 1, null], [0, 2, 0], [-99, 1, null],
+    [-5, 0.75, null], [-5, 0.25, null], [7, 1, 0], [4, 1, null], [0, 1, null], [-1, 1, 5], [-3, 2, null], [-99, 1, null],
+    [5, 0.75, null], [5, 0.25, null], [4, 1, 0], [0, 1, null], [2, 1, -5], [0, 2, 0], [-99, 2, null],
+  ];
+  // an original gentle lullaby for naming ceremonies and seemantham
+  private lullabyTune: [number, number, number | null][] = [
+    [4, 1, 0], [7, 1, null], [9, 2, null], [7, 1, 9], [4, 1, null], [2, 2, null],
+    [0, 1, 5], [2, 1, null], [4, 1.5, null], [2, 0.5, null], [0, 3, 7], [-99, 1, null],
+    [9, 1, 0], [12, 1, null], [11, 2, null], [9, 1, 9], [7, 1, null], [4, 2, null],
+    [2, 1, 5], [4, 1, null], [7, 1.5, null], [4, 0.5, 7], [0, 3, 0], [-99, 1, null],
+  ];
+
+  private scheduleTune(tune: [number, number, number | null][], beat: number, c4: number, vol: number) {
+    const ctx = this.ctx!;
+    while (this.nextTime < ctx.currentTime + 0.8) {
+      const [semi, len, bass] = tune[this.step % tune.length];
+      if (semi > -99) this.musicBox(c4 * Math.pow(2, semi / 12), this.nextTime, vol);
+      if (bass !== null) this.piano((c4 / 2) * Math.pow(2, bass / 12), this.nextTime, 0.06, 2.6);
+      this.nextTime += len * beat;
+      this.step++;
+    }
+  }
+
+  private musicBox(freq: number, t: number, vol: number) {
+    const ctx = this.ctx!;
+    const o = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    o.type = 'sine';
+    o2.type = 'sine';
+    o.frequency.value = freq * 2; // music boxes sing an octave up
+    o2.frequency.value = freq * 8.01; // bright "tine" partial
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.12, t);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    o.connect(g);
+    o2.connect(g2).connect(g);
+    g.connect(this.master!);
+    g.connect((this as any).fx);
+    o.start(t); o2.start(t);
+    o.stop(t + 2); o2.stop(t + 2);
   }
 }

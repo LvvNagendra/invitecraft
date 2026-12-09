@@ -113,7 +113,8 @@ export function Experience({ data, guest, embedded, link, startAt, backdrop = !e
   const celebrate = () => { if (data.effects !== false) fx.current?.burst(undefined, undefined, ev.burst, 80); };
   const ctx: Ctx = { inv: data, theme, t, root, guest, link, pauseMusic, celebrate };
   const Cover = data.opening === 'book' ? BookCover : Envelope;
-  const toran = stage === 'main' && data.effects !== false && TORAN_TYPES.includes(data.type);
+  const toranType = data.effects !== false && TORAN_TYPES.includes(data.type);
+  const toran = stage === 'main' && toranType;
 
   return (
     <C.Provider value={ctx}>
@@ -201,7 +202,7 @@ export function Experience({ data, guest, embedded, link, startAt, backdrop = !e
             type="button"
             onClick={() => (songShown && songState === 'playing' ? stopSong() : playSong())}
             aria-label={t.music}
-            className={`absolute right-3 ${toran ? 'top-9' : 'top-3'} z-40 flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md`}
+            className={`absolute right-3 ${toranType ? 'top-9' : 'top-3'} z-40 flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md`}
             style={{ borderColor: `${theme.gold}88`, background: '#00000040', color: theme.gold2 }}
           >
             {songShown && songState === 'playing' ? <Music className="h-4 w-4 animate-pulse" /> : <Music2 className="h-4 w-4 opacity-50" />}
@@ -213,7 +214,7 @@ export function Experience({ data, guest, embedded, link, startAt, backdrop = !e
             type="button"
             onClick={() => setMusicOn(player.toggle())}
             aria-label={t.music}
-            className={`absolute right-3 ${toran ? 'top-9' : 'top-3'} z-40 flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md`}
+            className={`absolute right-3 ${toranType ? 'top-9' : 'top-3'} z-40 flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md`}
             style={{ borderColor: `${theme.gold}88`, background: '#00000040', color: theme.gold2 }}
           >
             {musicOn ? <Music className="h-4 w-4 animate-pulse" /> : <Music2 className="h-4 w-4 opacity-50" />}

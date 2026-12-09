@@ -1,4 +1,4 @@
-import type { EventType, Lang, ThemeId } from '../types';
+import type { EventType, Lang, MusicMode, ThemeId } from '../types';
 
 export interface Theme {
   id: ThemeId;
@@ -85,6 +85,7 @@ export interface EventConfig {
   burst: ParticleKind[];
   defaultTheme: ThemeId;
   defaultTimeLabel: string;
+  defaultMusic: MusicMode;
   welcomeLine: Record<Lang, string>;
   tagline: Record<Lang, string>;
   countdownTail: Record<Lang, string>;
@@ -97,7 +98,7 @@ export const EVENTS: Record<EventType, EventConfig> = {
     type: 'wedding', label: 'Wedding', emoji: '💍', twoHosts: true,
     hostALabel: 'Bride', hostBLabel: 'Groom',
     particles: ['petal', 'sparkle'], burst: ['sparkle', 'petal', 'heart'],
-    defaultTheme: 'royal', defaultTimeLabel: 'Muhurtham',
+    defaultTheme: 'royal', defaultTimeLabel: 'Muhurtham', defaultMusic: 'melody',
     welcomeLine: { en: 'Two hearts, one beautiful journey…', te: 'రెండు హృదయాలు, ఒక అందమైన ప్రయాణం…', hi: 'दो दिल, एक खूबसूरत सफ़र…' },
     tagline: { en: 'Together Forever', te: 'కలకాలం కలిసి', hi: 'सदा के लिए साथ' },
     countdownTail: { en: 'Until Forever ❤️', te: 'శుభ ఘడియకు ❤️', hi: 'शुभ घड़ी तक ❤️' },
@@ -108,7 +109,7 @@ export const EVENTS: Record<EventType, EventConfig> = {
     type: 'engagement', label: 'Engagement', emoji: '💞', twoHosts: true,
     hostALabel: 'Bride-to-be', hostBLabel: 'Groom-to-be',
     particles: ['heart', 'petal'], burst: ['heart', 'sparkle'],
-    defaultTheme: 'blush', defaultTimeLabel: 'Time',
+    defaultTheme: 'blush', defaultTimeLabel: 'Time', defaultMusic: 'love',
     welcomeLine: { en: 'A promise, a ring, a forever…', te: 'ఒక వాగ్దానం, ఒక ఉంగరం, ఒక జీవితం…', hi: 'एक वादा, एक अंगूठी, एक ज़िंदगी…' },
     tagline: { en: 'Are Getting Engaged', te: 'నిశ్చితార్థం', hi: 'सगाई' },
     countdownTail: { en: 'Until we say yes 💍', te: 'నిశ్చితార్థానికి 💍', hi: 'सगाई तक 💍' },
@@ -119,7 +120,7 @@ export const EVENTS: Record<EventType, EventConfig> = {
     type: 'birthday', label: 'Birthday', emoji: '🎂', twoHosts: false,
     hostALabel: 'Birthday Star', ageLabel: 'Turning (age)',
     particles: ['balloon', 'confetti'], burst: ['confetti', 'star'],
-    defaultTheme: 'midnight', defaultTimeLabel: 'Time',
+    defaultTheme: 'midnight', defaultTimeLabel: 'Time', defaultMusic: 'birthday',
     welcomeLine: { en: 'Let’s celebrate a very special day…', te: 'ఒక ప్రత్యేకమైన రోజును కలిసి జరుపుకుందాం…', hi: 'आइए एक ख़ास दिन मनाएं…' },
     tagline: { en: 'Birthday Celebration', te: 'పుట్టినరోజు వేడుక', hi: 'जन्मदिन समारोह' },
     countdownTail: { en: 'Until the party 🎉', te: 'వేడుకకు 🎉', hi: 'पार्टी तक 🎉' },
@@ -130,7 +131,7 @@ export const EVENTS: Record<EventType, EventConfig> = {
     type: 'housewarming', label: 'Housewarming', emoji: '🏡', twoHosts: false,
     hostALabel: 'Family / Host',
     particles: ['marigold', 'diya'], burst: ['marigold', 'sparkle'],
-    defaultTheme: 'temple', defaultTimeLabel: 'Muhurtham',
+    defaultTheme: 'temple', defaultTimeLabel: 'Muhurtham', defaultMusic: 'melody',
     welcomeLine: { en: 'A new home, filled with new blessings…', te: 'కొత్త ఇల్లు, కొత్త ఆశీస్సులు…', hi: 'नया घर, नए आशीर्वाद…' },
     tagline: { en: 'Gruhapravesam', te: 'గృహప్రవేశం', hi: 'गृह प्रवेश' },
     countdownTail: { en: 'Until we welcome you home 🪔', te: 'గృహప్రవేశానికి 🪔', hi: 'गृह प्रवेश तक 🪔' },
@@ -141,7 +142,7 @@ export const EVENTS: Record<EventType, EventConfig> = {
     type: 'anniversary', label: 'Anniversary', emoji: '🌹', twoHosts: true,
     hostALabel: 'Wife', hostBLabel: 'Husband', ageLabel: 'Years together',
     particles: ['petal', 'heart'], burst: ['heart', 'sparkle', 'petal'],
-    defaultTheme: 'blush', defaultTimeLabel: 'Time',
+    defaultTheme: 'blush', defaultTimeLabel: 'Time', defaultMusic: 'piano',
     welcomeLine: { en: 'Years of love, a lifetime of memories…', te: 'ఎన్నో ఏళ్ల ప్రేమ, జీవితకాల జ్ఞాపకాలు…', hi: 'बरसों का प्यार, ज़िंदगी भर की यादें…' },
     tagline: { en: 'Wedding Anniversary', te: 'వివాహ వార్షికోత్సవం', hi: 'विवाह वर्षगांठ' },
     countdownTail: { en: 'Until we celebrate love ❤️', te: 'వేడుకకు ❤️', hi: 'जश्न तक ❤️' },
@@ -152,7 +153,7 @@ export const EVENTS: Record<EventType, EventConfig> = {
     type: 'naming', label: 'Naming Ceremony', emoji: '👶', twoHosts: false,
     hostALabel: 'Baby',
     particles: ['star', 'bubble'], burst: ['star', 'sparkle'],
-    defaultTheme: 'peacock', defaultTimeLabel: 'Muhurtham',
+    defaultTheme: 'peacock', defaultTimeLabel: 'Muhurtham', defaultMusic: 'lullaby',
     welcomeLine: { en: 'A little star has arrived…', te: 'ఒక చిన్నారి తార మా ఇంట వెలిసింది…', hi: 'एक नन्हा सितारा आया है…' },
     tagline: { en: 'Naming Ceremony', te: 'నామకరణ మహోత్సవం', hi: 'नामकरण संस्कार' },
     countdownTail: { en: 'Until the little one’s big day ⭐', te: 'నామకరణానికి ⭐', hi: 'नामकरण तक ⭐' },
@@ -163,7 +164,7 @@ export const EVENTS: Record<EventType, EventConfig> = {
     type: 'halfsaree', label: 'Half Saree Ceremony', emoji: '🥻', twoHosts: false,
     hostALabel: 'Daughter',
     particles: ['petal', 'sparkle'], burst: ['petal', 'marigold', 'sparkle'],
-    defaultTheme: 'blush', defaultTimeLabel: 'Muhurtham',
+    defaultTheme: 'blush', defaultTimeLabel: 'Muhurtham', defaultMusic: 'festive',
     welcomeLine: { en: 'Our little girl is blossoming…', te: 'మా చిన్నారి పువ్వులా వికసిస్తోంది…', hi: 'हमारी बिटिया खिल रही है…' },
     tagline: { en: 'Half Saree Ceremony', te: 'ఓణీల వేడుక', hi: 'हाफ साड़ी समारोह' },
     countdownTail: { en: 'Until her special day 🌸', te: 'శుభ వేడుకకు 🌸', hi: 'शुभ दिन तक 🌸' },
@@ -174,7 +175,7 @@ export const EVENTS: Record<EventType, EventConfig> = {
     type: 'dhoti', label: 'Dhoti Ceremony', emoji: '🧣', twoHosts: false,
     hostALabel: 'Son',
     particles: ['marigold', 'sparkle'], burst: ['marigold', 'sparkle', 'star'],
-    defaultTheme: 'royal', defaultTimeLabel: 'Muhurtham',
+    defaultTheme: 'royal', defaultTimeLabel: 'Muhurtham', defaultMusic: 'festive',
     welcomeLine: { en: 'Our boy steps into a proud new chapter…', te: 'మా అబ్బాయి కొత్త అధ్యాయంలోకి అడుగుపెడుతున్నాడు…', hi: 'हमारा बेटा एक नए अध्याय में कदम रख रहा है…' },
     tagline: { en: 'Dhoti Ceremony', te: 'పంచెకట్టు వేడుక', hi: 'धोती समारोह' },
     countdownTail: { en: 'Until his special day ✨', te: 'శుభ వేడుకకు ✨', hi: 'शुभ दिन तक ✨' },
@@ -185,7 +186,7 @@ export const EVENTS: Record<EventType, EventConfig> = {
     type: 'seemantham', label: 'Seemantham / Baby Shower', emoji: '🤰', twoHosts: true,
     hostALabel: 'Mother-to-be', hostBLabel: 'Father-to-be',
     particles: ['petal', 'bubble'], burst: ['heart', 'petal', 'sparkle'],
-    defaultTheme: 'ivory', defaultTimeLabel: 'Muhurtham',
+    defaultTheme: 'ivory', defaultTimeLabel: 'Muhurtham', defaultMusic: 'lullaby',
     welcomeLine: { en: 'A little miracle is on the way…', te: 'ఒక చిన్నారి అద్భుతం రాబోతోంది…', hi: 'एक नन्हा चमत्कार आने वाला है…' },
     tagline: { en: 'Seemantham', te: 'సీమంతం', hi: 'गोद भराई' },
     countdownTail: { en: 'Until we bless the mom-to-be 🌸', te: 'సీమంతానికి 🌸', hi: 'गोद भराई तक 🌸' },
@@ -196,7 +197,7 @@ export const EVENTS: Record<EventType, EventConfig> = {
     type: 'upanayanam', label: 'Upanayanam', emoji: '🔱', twoHosts: false,
     hostALabel: 'Vatuvu (Boy)',
     particles: ['diya', 'marigold'], burst: ['marigold', 'sparkle'],
-    defaultTheme: 'temple', defaultTimeLabel: 'Muhurtham',
+    defaultTheme: 'temple', defaultTimeLabel: 'Muhurtham', defaultMusic: 'melody',
     welcomeLine: { en: 'A sacred beginning of wisdom…', te: 'జ్ఞానానికి ఒక పవిత్ర ఆరంభం…', hi: 'ज्ञान की एक पवित्र शुरुआत…' },
     tagline: { en: 'Upanayanam', te: 'ఉపనయనం', hi: 'उपनयन संस्कार' },
     countdownTail: { en: 'Until the sacred thread ceremony 🪔', te: 'ఉపనయనానికి 🪔', hi: 'उपनयन तक 🪔' },

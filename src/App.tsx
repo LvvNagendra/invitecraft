@@ -66,6 +66,7 @@ function Loading() {
 }
 
 function NotFound({ missing }: { missing?: boolean }) {
+  useEffect(() => { document.title = '💌 Invitation'; }, []);
   return (
     <div className="flex h-full flex-col items-center justify-center bg-[#2a0610] p-8 text-center text-[#fff3d6]">
       <p className="font-script text-5xl text-[#f6e27a]">{missing ? 'Coming soon!' : 'Oops!'}</p>

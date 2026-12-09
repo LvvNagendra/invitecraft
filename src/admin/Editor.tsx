@@ -64,6 +64,7 @@ export function Editor({ id, newType }: { id?: string; newType?: EventType }) {
       ...x, type: t, theme: e.defaultTheme, timeLabel: e.defaultTimeLabel,
       hostB: e.twoHosts ? x.hostB || { name: '' } : undefined,
       headline: e.twoHosts ? 'Together with their families' : 'With joy in our hearts',
+      music: x.music === 'custom' || x.music === 'none' ? x.music : e.defaultMusic,
     }));
   };
 
@@ -176,7 +177,7 @@ export function Editor({ id, newType }: { id?: string; newType?: EventType }) {
 
             {tab === 'People' && (
               <div className="space-y-6">
-                <PersonEditor settings={settings} label={ev.hostALabel} p={inv.hostA} onChange={upA} parentsHint={inv.type === 'wedding' || inv.type === 'engagement' || inv.type === 'halfsaree' ? 'D/o Sri … & Smt. …' : inv.type === 'dhoti' || inv.type === 'upanayanam' ? 'S/o Sri … & Smt. …' : inv.type === 'seemantham' ? 'W/o Sri … · D/o Sri … & Smt. …' : inv.type === 'birthday' || inv.type === 'naming' ? 'Son/Daughter of …' : ''} />
+                <PersonEditor settings={settings} label={ev.hostALabel} p={inv.hostA} onChange={upA} parentsHint={inv.type === 'wedding' || inv.type === 'engagement' || inv.type === 'anniversary' || inv.type === 'halfsaree' ? 'D/o Sri … & Smt. …' : inv.type === 'dhoti' || inv.type === 'upanayanam' ? 'S/o Sri … & Smt. …' : inv.type === 'seemantham' ? 'W/o Sri … · D/o Sri … & Smt. …' : inv.type === 'birthday' || inv.type === 'naming' ? 'Son/Daughter of …' : ''} />
                 {ev.twoHosts && <PersonEditor settings={settings} label={ev.hostBLabel!} p={inv.hostB || { name: '' }} onChange={upB} parentsHint="S/o Sri … & Smt. …" />}
                 {ev.ageLabel && (
                   <Field label={ev.ageLabel} hint={inv.type === 'birthday' ? 'e.g. "1st Birthday" or "Turning 60"' : 'e.g. "25 Years Together"'}>
@@ -367,7 +368,7 @@ function PersonEditor({ label, p, onChange, parentsHint, settings }: { label: st
             <Field label="Parents / relation"><input className="input" value={p.parents || ''} onChange={(e) => onChange({ parents: e.target.value })} placeholder={parentsHint} /></Field>
             <Field label="Family surname / native"><input className="input" value={p.family || ''} onChange={(e) => onChange({ family: e.target.value })} placeholder="Kommineni family" /></Field>
           </div>
-          <Field label="Grandparents line (optional)"><input className="input" value={p.grand || ''} onChange={(e) => onChange({ grand: e.target.value })} placeholder="Granddaughter of Late Sri … & Smt. …" /></Field>
+          <Field label="Grandparents line (optional)"><input className="input" value={p.grand || ''} onChange={(e) => onChange({ grand: e.target.value })} placeholder={parentsHint?.startsWith('S/o') ? 'Grandson of Late Sri … & Smt. …' : parentsHint?.startsWith('D/o') || parentsHint?.startsWith('W/o') ? 'Granddaughter of Late Sri … & Smt. …' : 'Grandchild of Late Sri … & Smt. …'} /></Field>
           <Field label="About (optional — shows in “Meet the Couple”)"><textarea className="input" rows={2} value={p.bio || ''} onChange={(e) => onChange({ bio: e.target.value })} placeholder="Creative, adventurous and always ready for a new experience…" /></Field>
         </div>
       </div>

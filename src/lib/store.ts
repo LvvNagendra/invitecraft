@@ -110,7 +110,7 @@ export function newInvitation(type: EventType, settings: Settings = state.settin
     hostPhone: '',
     rsvpEnabled: true,
     effects: true,
-    music: 'melody',
+    music: EVENTS[type].defaultMusic,
     guests: [],
     status: 'draft',
     photoInLink: 'all',

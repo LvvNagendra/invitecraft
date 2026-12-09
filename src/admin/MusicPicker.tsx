@@ -1,3 +1,4 @@
+import { EVENTS } from '../lib/themes';
 import { Check, Link2, Music, Pause, Play, Upload, Youtube } from 'lucide-react';
 import { parseYouTube } from '../lib/util';
 import { useEffect, useRef, useState } from 'react';
@@ -101,7 +102,9 @@ export const SONGS:{ id: MusicMode; title: string; mood: string; emoji: string }
   { id: 'melody', title: 'Veena Melody', mood: 'Traditional · temple feel · weddings & housewarmings', emoji: '🪕' },
   { id: 'love', title: 'Love Theme', mood: 'Slow romantic flute · engagements & weddings', emoji: '💞' },
   { id: 'piano', title: 'Piano Romance', mood: 'Soft modern piano · receptions & anniversaries', emoji: '🎹' },
-  { id: 'festive', title: 'Shehnai Celebration', mood: 'Festive reed & dholak · sangeet, haldi, birthdays', emoji: '🎺' },
+  { id: 'festive', title: 'Shehnai Celebration', mood: 'Festive reed & dholak · haldi, half saree, dhoti', emoji: '🎺' },
+  { id: 'birthday', title: 'Birthday Music Box', mood: '“Happy Birthday” on a music box · birthdays', emoji: '🎂' },
+  { id: 'lullaby', title: 'Lullaby', mood: 'Soft music-box lullaby · naming & seemantham', emoji: '🌙' },
 ];
 
 /** Background-music chooser: built-in songs with preview, your own MP3 upload, or a link. */
@@ -157,7 +160,7 @@ export function MusicPicker({ inv, up, settings }: { inv: Invitation; up: (p: Pa
             <button type="button" onClick={() => up({ music: s.id })} className="flex min-w-0 flex-1 items-center gap-3 text-left">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-2xl shadow-sm ring-1 ring-black/5">{s.emoji}</span>
               <span className="min-w-0">
-                <span className="flex items-center gap-1.5 text-sm font-semibold text-stone-800">{s.title}{inv.music === s.id && <Check className="h-4 w-4 text-brand-500" />}</span>
+                <span className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-stone-800">{s.title}{inv.music === s.id && <Check className="h-4 w-4 text-brand-500" />}{EVENTS[inv.type]?.defaultMusic === s.id && <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-emerald-200">Recommended</span>}</span>
                 <span className="block text-xs text-stone-500">{s.mood}</span>
               </span>
             </button>

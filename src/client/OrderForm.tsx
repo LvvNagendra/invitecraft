@@ -156,7 +156,7 @@ export function OrderForm({ profile }: { profile: BusinessProfile }) {
                 <Field label="What are you celebrating?">
                   <div className="grid grid-cols-3 gap-2">
                     {(Object.keys(EVENTS) as EventType[]).map((t) => (
-                      <button key={t} type="button" onClick={() => up({ type: t, theme: EVENTS[t].defaultTheme, timeLabel: EVENTS[t].defaultTimeLabel, headline: EVENTS[t].twoHosts ? 'Together with their families' : 'With joy in our hearts' })} className={cx('rounded-2xl border bg-white p-3 text-center transition', type === t ? 'border-brand-500 ring-2 ring-brand-400/30' : 'border-stone-200')}>
+                      <button key={t} type="button" onClick={() => up({ type: t, theme: EVENTS[t].defaultTheme, timeLabel: EVENTS[t].defaultTimeLabel, music: EVENTS[t].defaultMusic, headline: EVENTS[t].twoHosts ? 'Together with their families' : 'With joy in our hearts' })} className={cx('rounded-2xl border bg-white p-3 text-center transition', type === t ? 'border-brand-500 ring-2 ring-brand-400/30' : 'border-stone-200')}>
                         <span className="text-2xl">{EVENTS[t].emoji}</span>
                         <p className="mt-1 text-[11px] font-medium">{EVENTS[t].label}</p>
                       </button>

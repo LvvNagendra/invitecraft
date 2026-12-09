@@ -104,7 +104,7 @@ export function demos(): Demo[] {
           { id: 'b1', title: 'Cake Cutting', date: plusDays(12), time: '19:00' },
           { id: 'b2', title: 'Dinner', date: plusDays(12), time: '20:00' },
         ],
-        gallery: [], rsvpEnabled: true, effects: true, music: 'melody',
+        gallery: [], rsvpEnabled: true, effects: true, music: 'birthday',
       },
     },
     {
@@ -153,7 +153,7 @@ export function demos(): Demo[] {
           { id: 'g1', title: 'Ring Ceremony', date: plusDays(40), time: '19:00', note: 'Exchange of rings and blessings' },
           { id: 'g2', title: 'Dinner', date: plusDays(40), time: '20:30', note: 'Good food, music and celebrations' },
         ],
-        scratchReveal: true, rsvpEnabled: true, effects: true, music: 'melody',
+        scratchReveal: true, rsvpEnabled: true, effects: true, music: 'love',
       },
     },
     {
@@ -206,7 +206,7 @@ export function demos(): Demo[] {
           { id: 'n3', title: 'Cradle Ceremony', date: plusDays(16), time: '11:00' },
           { id: 'n4', title: 'Lunch', date: plusDays(16), time: '12:30' },
         ],
-        gallery: [], reveal: 'scroll', rsvpEnabled: true, effects: true, music: 'melody',
+        gallery: [], reveal: 'scroll', rsvpEnabled: true, effects: true, music: 'lullaby',
       },
     },
     {
@@ -235,7 +235,7 @@ export function demos(): Demo[] {
           { id: 'hs3', title: 'Half Saree Ceremony', date: plusDays(19), time: '11:00', note: 'Our daughter wears her first half saree, gifted by her maternal uncle', dress: 'Pink & gold' },
           { id: 'hs4', title: 'Lunch', date: plusDays(19), time: '13:00' },
         ],
-        gallery: [], reveal: 'scroll', rsvpEnabled: true, effects: true, music: 'melody',
+        gallery: [], reveal: 'scroll', rsvpEnabled: true, effects: true, music: 'festive',
       },
     },
     {
@@ -280,7 +280,7 @@ export function demos(): Demo[] {
           { id: 's2', title: 'Seemantham', date: plusDays(14), time: '11:00' },
           { id: 's3', title: 'Lunch', date: plusDays(14), time: '12:30' },
         ],
-        gallery: [], reveal: 'scroll', rsvpEnabled: true, effects: true, music: 'melody',
+        gallery: [], reveal: 'scroll', rsvpEnabled: true, effects: true, music: 'lullaby',
       },
     },
     {

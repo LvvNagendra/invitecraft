@@ -18,7 +18,7 @@ export function Gallery() {
 
   return (
     <div>
-      <PageHeader title="Invitation Gallery" sub={`${invitations.length} invitations created`} actions={<Btn variant="primary" onClick={() => go('/create')}><Plus className="h-4 w-4" /> New</Btn>} />
+      <PageHeader title="Invitation Gallery" sub={`${invitations.length} invitation${invitations.length === 1 ? "" : "s"} created`} actions={<Btn variant="primary" onClick={() => go('/create')}><Plus className="h-4 w-4" /> New</Btn>} />
       <div className="mb-5 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
